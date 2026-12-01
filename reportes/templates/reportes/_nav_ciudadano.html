@@ -1,0 +1,42 @@
+{% comment %}
+Menú institucional para las pantallas públicas (ciudadanos de Curicó).
+Parámetro opcional: activo = inicio | subir | seguimiento
+{% endcomment %}
+<nav class="navbar navbar-expand-md curico-navbar-citizen mb-4 py-2">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none text-dark me-3" href="{% url 'inicio' %}">
+            <span class="curico-brand-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+                    <circle cx="12" cy="11" r="2.2"/>
+                </svg>
+            </span>
+            <span>
+                <span class="d-block curico-brand-title fs-6">GeoReportes Curicó</span>
+                <span class="d-block curico-brand-sub text-muted">Ilustre Municipalidad de Curicó</span>
+            </span>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navCiudadanoMenu" aria-controls="navCiudadanoMenu" aria-expanded="false" aria-label="Abrir menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse mt-2 mt-md-0" id="navCiudadanoMenu">
+            <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 me-auto">
+                <a href="{% url 'subir_ubicacion' %}"
+                   class="btn btn-sm {% if activo == 'subir' %}btn-curico fw-semibold{% else %}btn-curico-outline fw-semibold{% endif %} px-3">
+                    <i class="bi bi-camera me-1"></i> Enviar reporte
+                </a>
+                <a href="{% url 'seguimiento' %}"
+                   class="btn btn-sm {% if activo == 'seguimiento' %}btn-curico fw-semibold{% else %}btn-outline-secondary fw-semibold{% endif %} px-3">
+                    <i class="bi bi-search me-1"></i> Consultar seguimiento
+                </a>
+            </div>
+            <div class="mt-2 mt-md-0 pt-2 pt-md-0 border-top border-md-0">
+                <a href="{% url 'login' %}" class="btn btn-sm btn-link text-secondary text-decoration-none px-0 px-md-2">
+                    <i class="bi bi-shield-lock me-1"></i>Acceso funcionarios
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>

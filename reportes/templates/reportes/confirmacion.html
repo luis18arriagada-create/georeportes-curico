@@ -1,0 +1,72 @@
+{% extends 'reportes/base.html' %}
+
+{% block title %}Reporte recibido - GeoReportes Curicó{% endblock %}
+
+{% block navbar %}
+    {% include 'reportes/_nav_ciudadano.html' with activo='subir' %}
+{% endblock %}
+
+{% block content %}
+<div class="container pb-5" style="max-width: 640px;">
+    <div class="curico-card overflow-hidden">
+        <div class="py-4 px-4 text-white text-center" style="background: linear-gradient(135deg, var(--curico-valle) 0%, #277242 100%);">
+            <div class="display-6 mb-1"><i class="bi bi-check-circle-fill"></i></div>
+            <h1 class="h4 fw-bold mb-1">Reporte recibido</h1>
+            <p class="small mb-0 opacity-75">Ilustre Municipalidad de Curicó · Ingresado el {{ registro.fecha|date:"d/m/Y H:i" }} hrs.</p>
+        </div>
+
+        <div class="p-4 text-center">
+            <p class="text-secondary mb-4">
+                Tu reporte entró automáticamente a la cola de análisis inteligente. Guarda tu código para ver en qué etapa va.
+            </p>
+
+            <div class="curico-code-box mb-3">
+                <div class="small text-muted text-uppercase fw-semibold">Código de seguimiento</div>
+                <div class="fs-2 fw-bold font-monospace my-1" style="color: var(--curico-vino-dark);" id="codigo">{{ registro.codigo_seguimiento }}</div>
+                <button type="button" class="btn btn-curico-outline btn-sm mt-2 px-3 fw-semibold" id="btn-copiar">
+                    📋 Copiar código
+                </button>
+            </div>
+
+            <p class="small text-muted mb-4">
+                Cuando la municipalidad acepte formalmente tu reporte, desde el seguimiento podrás descargar tu comprobante PDF con código QR.
+            </p>
+
+            <div class="d-grid gap-2">
+                <a href="{% url 'seguimiento' %}?codigo={{ registro.codigo_seguimiento }}" class="btn btn-curico btn-touch fw-bold">
+                    <i class="bi bi-search"></i> Ver el estado de mi reporte
+                </a>
+                <a href="{% url 'subir_ubicacion' %}" class="btn btn-outline-secondary btn-touch">
+                    <i class="bi bi-plus-circle"></i> Subir otro reporte
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById("btn-copiar").addEventListener("click", function () {
+        const boton = this;
+        const codigo = document.getElementById("codigo").textContent.trim();
+
+        function avisar() {
+            boton.textContent = "✅ Código copiado";
+            setTimeout(function () { boton.textContent = "📋 Copiar código"; }, 2000);
+        }
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(codigo).then(avisar);
+        } else {
+            const area = document.createElement("textarea");
+            area.value = codigo;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand("copy");
+            document.body.removeChild(area);
+            avisar();
+        }
+    });
+</script>
+{% endblock %}

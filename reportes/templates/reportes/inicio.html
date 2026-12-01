@@ -1,0 +1,130 @@
+{% extends 'reportes/base.html' %}
+
+{% block title %}GeoReportes Curicó - Reporta un problema en tu comuna{% endblock %}
+
+{% block navbar %}
+    {% include 'reportes/_nav_ciudadano.html' with activo='inicio' %}
+{% endblock %}
+
+{% block content %}
+<div class="container pb-4" style="max-width: 920px;">
+
+    <!-- Hero Curicó -->
+    <section class="curico-hero p-4 p-md-5 mb-4">
+        <div class="curico-hero-inner row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="curico-pill-tag mb-3">
+                    <i class="bi bi-geo-alt-fill"></i> Comuna de Curicó · Atención ciudadana digital
+                </span>
+                <h1 class="display-6 fw-bold mb-3">Reporta un problema en tu comuna en menos de 1 minuto</h1>
+                <p class="mb-4 text-white-50 fs-6" style="color: rgba(255,255,255,0.9) !important;">
+                    Baches en calzada, luminarias apagadas, microbasurales, semáforos dañados o riesgos en espacios públicos.
+                    Sin crear cuenta ni hacer filas.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a href="{% url 'subir_ubicacion' %}" class="btn btn-light btn-touch fw-bold px-4" style="color: var(--curico-vino-dark);">
+                        <i class="bi bi-camera-fill"></i> Enviar un reporte
+                    </a>
+                    <a href="{% url 'seguimiento' %}" class="btn btn-outline-light btn-touch fw-semibold px-4">
+                        <i class="bi bi-search"></i> Consultar mi reporte
+                    </a>
+                </div>
+            </div>
+
+            <!-- Consulta rápida directa en portada -->
+            <div class="col-lg-5">
+                <div class="bg-white text-dark rounded-4 p-3 p-md-4 shadow-sm">
+                    <h2 class="h6 fw-bold mb-1">¿Ya enviaste un reporte?</h2>
+                    <p class="small text-muted mb-3">Ingresa tu código para revisar el estado o descargar tu comprobante oficial.</p>
+                    <form method="get" action="{% url 'seguimiento' %}">
+                        <label for="inicio-codigo" class="visually-hidden">Código de seguimiento</label>
+                        <div class="input-group">
+                            <input type="text" name="codigo" id="inicio-codigo"
+                                   class="form-control font-monospace text-uppercase"
+                                   placeholder="Ej: K7M2-X9QP" maxlength="12" autocomplete="off" required>
+                            <button type="submit" class="btn btn-curico fw-semibold">Buscar</button>
+                        </div>
+                    </form>
+                    {% if total_reportes %}
+                        <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-2 small text-secondary">
+                            <span><strong class="text-dark">{{ total_reportes }}</strong> recibido{{ total_reportes|pluralize }}</span>
+                            <span><strong style="color: var(--curico-valle);">{{ resueltos }}</strong> resuelto{{ resueltos|pluralize }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Qué puedes reportar según las 4 direcciones de Curicó -->
+    <div class="curico-card p-3 p-md-4 mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
+            <div>
+                <h2 class="h6 fw-bold mb-0">¿Qué atiende la plataforma en Curicó?</h2>
+                <small class="text-muted">La IA deriva automáticamente tu reporte a la dirección municipal competente:</small>
+            </div>
+            <span class="badge rounded-pill text-dark px-3 py-2" style="background-color: var(--curico-oro-soft); border: 1px solid #ebd0a0;">
+                Solo dentro de la comuna de Curicó
+            </span>
+        </div>
+        <div class="row g-2 small">
+            <div class="col-6 col-md-3">
+                <div class="p-2 rounded-3 h-100" style="background-color: var(--curico-bg);">
+                    <div class="fw-bold text-dark"><i class="bi bi-tools me-1" style="color: var(--curico-vino);"></i>Obras Municipales</div>
+                    <div class="text-muted">Baches, aceras, luminarias y alcantarillado.</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 rounded-3 h-100" style="background-color: var(--curico-bg);">
+                    <div class="fw-bold text-dark"><i class="bi bi-tree-fill me-1" style="color: var(--curico-valle);"></i>Aseo y Ornato</div>
+                    <div class="text-muted">Microbasurales, ramas, árboles y plazas.</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 rounded-3 h-100" style="background-color: var(--curico-bg);">
+                    <div class="fw-bold text-dark"><i class="bi bi-stoplights-fill me-1" style="color: var(--curico-oro);"></i>Tránsito</div>
+                    <div class="text-muted">Semáforos, discos pare y señalética vial.</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 rounded-3 h-100" style="background-color: var(--curico-bg);">
+                    <div class="fw-bold text-dark"><i class="bi bi-shield-check me-1 text-secondary"></i>Inspección</div>
+                    <div class="text-muted">Riesgos en espacios públicos y control animal.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 pasos simples -->
+    <h2 class="h5 fw-bold mb-3">¿Cómo funciona?</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="curico-card p-3 p-md-4 h-100">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold mb-3"
+                     style="width: 36px; height: 36px; background-color: var(--curico-vino-soft); color: var(--curico-vino);">1</div>
+                <h3 class="h6 fw-bold">Sube foto y ubicación</h3>
+                <p class="small text-secondary mb-0">Toma una foto con tu celular o súbela y ajusta el pin en el mapa de Curicó.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="curico-card p-3 p-md-4 h-100">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold mb-3"
+                     style="width: 36px; height: 36px; background-color: var(--curico-oro-soft); color: #8A580B;">2</div>
+                <h3 class="h6 fw-bold">Derivación inteligente</h3>
+                <p class="small text-secondary mb-0">Nuestra IA clasifica la urgencia, agrupa avisos repetidos y deriva al área correspondiente.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="curico-card p-3 p-md-4 h-100">
+                <div class="d-inline-flex align-items-center justify-content-center rounded-circle fw-bold mb-3"
+                     style="width: 36px; height: 36px; background-color: var(--curico-valle-soft); color: var(--curico-valle);">3</div>
+                <h3 class="h6 fw-bold">Sigue el avance</h3>
+                <p class="small text-secondary mb-0">Recibes un código de seguimiento privado y comprobante PDF con QR verificable.</p>
+            </div>
+        </div>
+    </div>
+
+    <p class="small text-muted mb-2">Este servicio atiende únicamente fallas de infraestructura y espacios públicos. Para emergencias vitales o delitos:</p>
+    {% include 'reportes/_emergencias.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,382 @@
+/* ==========================================================
+   GeoReportes Curicó — Identidad Visual & Usabilidad
+   Paleta inspirada en la Ilustre Municipalidad de Curicó
+   y el Valle del Maule (Borgoña, Verde Valle y Dorado).
+   ========================================================== */
+
+:root {
+    --curico-vino: #7A1C32;
+    --curico-vino-dark: #5B1324;
+    --curico-vino-soft: #F9EDF0;
+    --curico-valle: #1E5631;
+    --curico-valle-soft: #EAF4EE;
+    --curico-oro: #C88A2B;
+    --curico-oro-soft: #FDF5E6;
+    --curico-bg: #F6F4F1;
+    --curico-card: #FFFFFF;
+    --curico-border: #E6E0D9;
+    --curico-ink: #1F2428;
+    --curico-muted: #5C646D;
+    --curico-panel-nav: #24161B;
+    --curico-shadow: 0 6px 22px rgba(36, 22, 27, 0.06);
+    --curico-shadow-hover: 0 10px 28px rgba(122, 28, 50, 0.12);
+    --bs-primary: #7A1C32;
+    --bs-primary-rgb: 122, 28, 50;
+}
+
+body.curico-body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--curico-bg);
+    color: var(--curico-ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main.curico-main {
+    flex: 1 0 auto;
+}
+
+a {
+    color: var(--curico-vino);
+}
+
+a:hover {
+    color: var(--curico-vino-dark);
+}
+
+:focus-visible {
+    outline: 3px solid var(--curico-oro);
+    outline-offset: 2px;
+}
+
+/* ── Navegación institucional ── */
+.curico-navbar-citizen {
+    background-color: var(--curico-card);
+    border-bottom: 3px solid var(--curico-vino);
+    box-shadow: 0 2px 12px rgba(31, 36, 40, 0.05);
+}
+
+.curico-navbar-panel {
+    background-color: var(--curico-panel-nav);
+    border-bottom: 3px solid var(--curico-oro);
+    box-shadow: 0 4px 14px rgba(20, 12, 15, 0.18);
+}
+
+.curico-brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--curico-vino) 0%, var(--curico-vino-dark) 100%);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 10px rgba(122, 28, 50, 0.28);
+}
+
+.curico-navbar-panel .curico-brand-badge {
+    background: linear-gradient(135deg, var(--curico-oro) 0%, #9E6816 100%);
+    color: #1F1508;
+    box-shadow: none;
+}
+
+.curico-brand-title {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.curico-brand-sub {
+    font-size: 0.74rem;
+    letter-spacing: 0.01em;
+    opacity: 0.82;
+}
+
+/* ── Botones accesibles y táctiles ── */
+.btn-primary,
+.btn-curico {
+    background-color: var(--curico-vino);
+    border-color: var(--curico-vino);
+    color: #FFFFFF;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-curico:hover,
+.btn-curico:focus {
+    background-color: var(--curico-vino-dark);
+    border-color: var(--curico-vino-dark);
+    color: #FFFFFF;
+}
+
+.btn-primary:disabled,
+.btn-curico:disabled {
+    background-color: #9D6371;
+    border-color: #9D6371;
+}
+
+.btn-outline-primary,
+.btn-curico-outline {
+    color: var(--curico-vino);
+    border-color: var(--curico-vino);
+}
+
+.btn-outline-primary:hover,
+.btn-curico-outline:hover {
+    background-color: var(--curico-vino);
+    border-color: var(--curico-vino);
+    color: #FFFFFF;
+}
+
+.btn-touch {
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 12px;
+}
+
+/* ── Tarjetas y Hero ── */
+.curico-card {
+    background-color: var(--curico-card);
+    border: 1px solid var(--curico-border);
+    border-radius: 16px;
+    box-shadow: var(--curico-shadow);
+}
+
+.curico-card-header {
+    background: linear-gradient(135deg, var(--curico-vino) 0%, var(--curico-vino-dark) 100%);
+    color: #FFFFFF;
+    border-bottom: 0;
+    border-top-left-radius: 15px !important;
+    border-top-right-radius: 15px !important;
+}
+
+.curico-card-header-dark {
+    background-color: var(--curico-panel-nav);
+    color: #FFFFFF;
+    border-bottom: 2px solid var(--curico-oro);
+    border-top-left-radius: 15px !important;
+    border-top-right-radius: 15px !important;
+}
+
+.curico-hero {
+    background: linear-gradient(135deg, var(--curico-vino-dark) 0%, var(--curico-vino) 58%, var(--curico-valle) 100%);
+    color: #FFFFFF;
+    border-radius: 20px;
+    box-shadow: 0 14px 36px rgba(91, 19, 36, 0.18);
+    position: relative;
+    overflow: hidden;
+}
+
+.curico-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 88% 18%, rgba(200, 138, 43, 0.22), transparent 48%);
+    pointer-events: none;
+}
+
+.curico-hero-inner {
+    position: relative;
+    z-index: 1;
+}
+
+.curico-pill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+}
+
+/* ── Stepper 3 pasos (Subir reporte) ── */
+.curico-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+}
+
+.curico-step {
+    background-color: var(--curico-card);
+    border: 1.5px solid var(--curico-border);
+    border-radius: 12px;
+    padding: 0.65rem 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--curico-muted);
+    transition: all 0.2s ease;
+}
+
+.curico-step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: var(--curico-bg);
+    color: var(--curico-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+.curico-step.is-active {
+    border-color: var(--curico-vino);
+    background-color: var(--curico-vino-soft);
+    color: var(--curico-vino-dark);
+}
+
+.curico-step.is-active .curico-step-num {
+    background-color: var(--curico-vino);
+    color: #FFFFFF;
+}
+
+.curico-step.is-done {
+    border-color: var(--curico-valle);
+    background-color: var(--curico-valle-soft);
+    color: var(--curico-valle);
+}
+
+.curico-step.is-done .curico-step-num {
+    background-color: var(--curico-valle);
+    color: #FFFFFF;
+}
+
+/* ── Chips sugeridos y de categoría ── */
+.curico-chip {
+    border: 1px solid var(--curico-border);
+    background-color: var(--curico-bg);
+    color: var(--curico-ink);
+    border-radius: 999px;
+    padding: 0.38rem 0.85rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+    cursor: pointer;
+}
+
+.curico-chip:hover,
+.curico-chip.is-selected {
+    background-color: var(--curico-vino-soft);
+    border-color: var(--curico-vino);
+    color: var(--curico-vino-dark);
+}
+
+/* ── KPI y Tarjetas interactivas del Panel ── */
+.curico-kpi-link {
+    display: block;
+    text-decoration: none;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.curico-kpi-link:hover {
+    transform: translateY(-2px);
+}
+
+.curico-kpi-link:hover .curico-card {
+    box-shadow: var(--curico-shadow-hover);
+}
+
+.curico-stat-box {
+    background-color: var(--curico-card);
+    border: 1px solid var(--curico-border);
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    box-shadow: 0 2px 10px rgba(31, 36, 40, 0.04);
+}
+
+/* ── Tablas municipales ── */
+.curico-table thead th {
+    background-color: var(--curico-panel-nav);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-bottom: 2px solid var(--curico-oro);
+    white-space: nowrap;
+}
+
+.curico-table tbody td {
+    border-color: var(--curico-border);
+}
+
+/* ── Timeline de seguimiento y auditoría ── */
+.curico-timeline {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
+}
+
+.curico-timeline-item {
+    position: relative;
+    padding-left: 1.75rem;
+    padding-bottom: 1rem;
+    border-left: 2px solid var(--curico-border);
+    margin-left: 0.5rem;
+}
+
+.curico-timeline-item:last-child {
+    padding-bottom: 0;
+    border-left-color: transparent;
+}
+
+.curico-timeline-dot {
+    position: absolute;
+    left: -7px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--curico-vino);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 2px var(--curico-vino-soft);
+}
+
+/* ── Código de seguimiento y folio ── */
+.curico-code-box {
+    background-color: var(--curico-vino-soft);
+    border: 1.5px dashed var(--curico-vino);
+    border-radius: 14px;
+    padding: 1rem;
+}
+
+.curico-gps-pill {
+    display: block;
+    padding: 0.55rem 0.85rem;
+    border-radius: 10px;
+    background-color: var(--curico-bg);
+    border: 1px solid var(--curico-border);
+    font-size: 0.88rem;
+}
+
+/* ── Footer institucional ── */
+.curico-footer {
+    background-color: var(--curico-card);
+    border-top: 1px solid var(--curico-border);
+    color: var(--curico-muted);
+    font-size: 0.82rem;
+}
+
+@media (max-width: 576px) {
+    .curico-stepper {
+        gap: 0.4rem;
+    }
+    .curico-step {
+        flex-direction: column;
+        text-align: center;
+        padding: 0.5rem 0.35rem;
+        font-size: 0.76rem;
+    }
+}

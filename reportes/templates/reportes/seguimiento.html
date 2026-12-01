@@ -1,0 +1,156 @@
+{% extends 'reportes/base.html' %}
+
+{% block title %}Seguimiento de reporte - GeoReportes Curicó{% endblock %}
+
+{% block navbar %}
+    {% include 'reportes/_nav_ciudadano.html' with activo='seguimiento' %}
+{% endblock %}
+
+{% block content %}
+<div class="container pb-5" style="max-width: 680px;">
+
+    <!-- Buscador por código de seguimiento -->
+    <div class="curico-card overflow-hidden mb-4">
+        <div class="curico-card-header py-3 px-4 text-center">
+            <h1 class="h5 fw-bold mb-0"><i class="bi bi-search me-2"></i>Seguimiento de mi reporte</h1>
+        </div>
+        <div class="p-4">
+            <form method="get" action="{% url 'seguimiento' %}">
+                <label for="codigo" class="form-label fw-semibold small">Código de seguimiento</label>
+                <div class="input-group input-group-lg">
+                    <input type="text" name="codigo" id="codigo" class="form-control font-monospace text-uppercase"
+                           placeholder="Ej: K7M2-X9QP" maxlength="12" autocomplete="off"
+                           value="{{ codigo_ingresado }}" required>
+                    <button type="submit" class="btn btn-curico fw-semibold px-4">Consultar</button>
+                </div>
+                <div class="form-text mt-2">Lo recibiste en pantalla justo al enviar tu reporte.</div>
+            </form>
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-warning shadow-sm rounded-3" role="alert">
+            <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+        </div>
+    {% endif %}
+
+    <!-- Resultado -->
+    {% if registro and estado %}
+        <!-- La clase "estado-pendiente" activa el auto-refresco de abajo -->
+        <div class="curico-card overflow-hidden {% if estado.pendiente %}estado-pendiente{% endif %}">
+            <div class="p-4">
+
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <div class="small text-muted text-uppercase fw-semibold">Código de seguimiento</div>
+                        <div class="fs-4 fw-bold font-monospace text-dark">{{ registro.codigo_seguimiento }}</div>
+                    </div>
+                    <span class="badge rounded-pill bg-{{ estado.clase }} {% if estado.clase == 'warning' or estado.clase == 'info' %}text-dark{% endif %} fs-6 px-3 py-2">
+                        {% if estado.pendiente %}
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                        {% endif %}
+                        {{ estado.etiqueta }}
+                    </span>
+                </div>
+
+                <p class="text-secondary mb-3">{{ estado.detalle }}</p>
+
+                {% if estado.pendiente %}
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 small text-muted mb-3">
+                        <span>Esta página se actualiza automáticamente cada 30 segundos.</span>
+                        <button type="button" class="btn btn-outline-secondary btn-sm py-0" onclick="window.location.reload()">
+                            ↻ Actualizar ahora
+                        </button>
+                    </div>
+                {% endif %}
+
+                {% if estado.pendiente and estado.codigo_error_ia and estado.aviso_ia %}
+                    <div class="alert alert-warning border-warning-subtle small rounded-3 d-flex align-items-start gap-2" role="alert">
+                        <span class="fs-5 lh-1">⚠️</span>
+                        <div>
+                            <strong class="d-block">Error {{ estado.codigo_error_ia }} · Alta demanda temporal</strong>
+                            <span>{{ estado.aviso_ia }}</span>
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if agrupado_con %}
+                    <div class="alert alert-info small rounded-3" role="alert">
+                        ℹ️ Tu reporte se agrupó con otro similar cercano a tu ubicación, para no duplicar el trabajo de las
+                        cuadrillas. Aquí ves el avance de ese expediente.
+                    </div>
+                {% endif %}
+
+                {% if estado.derivacion %}
+                    <div class="mb-3">
+                        {% include 'reportes/_emergencias.html' with tipo=estado.derivacion %}
+                    </div>
+                {% endif %}
+
+                {% if estado.porcentaje %}
+                    <div class="p-3 rounded-3 border mb-3" style="background-color: var(--curico-bg);">
+                        <div class="progress mb-2" role="progressbar" aria-label="Avance del reporte" aria-valuenow="{{ estado.porcentaje }}" aria-valuemin="0" aria-valuemax="100" style="height: 10px;">
+                            <div class="progress-bar bg-{{ estado.clase }}" style="width: {{ estado.porcentaje }}%"></div>
+                        </div>
+                        <div class="d-flex justify-content-between flex-wrap gap-1 small">
+                            {% for etapa in estado.etapas %}
+                                <span class="{% if etapa.activa %}fw-bold text-dark{% else %}text-muted{% endif %}">{{ etapa.nombre }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% if analisis %}
+                    {% if analisis.estado == 'EN_PROCESO' and analisis.fecha_inspeccion %}
+                        <div class="alert alert-light border small mb-3">
+                            🗓️ Inspección programada para el <strong>{{ analisis.fecha_inspeccion|date:"d/m/Y" }}</strong>.
+                        </div>
+                    {% endif %}
+                    {% if analisis.estado == 'TERMINADO' and analisis.foto_cierre %}
+                        <div class="mb-3 p-3 rounded-3 border bg-light">
+                            <div class="small fw-semibold text-muted mb-2">Evidencia del trabajo realizado</div>
+                            <img src="{{ analisis.foto_cierre.url }}" alt="Evidencia del trabajo realizado" class="img-fluid rounded border">
+                            {% if analisis.observaciones_cierre %}<p class="small mt-2 mb-0 text-dark">{{ analisis.observaciones_cierre }}</p>{% endif %}
+                        </div>
+                    {% endif %}
+                    {% if analisis.fecha_recepcion %}
+                        <a href="{% url 'comprobante_pdf' codigo=registro.codigo_seguimiento %}" class="btn btn-curico-outline btn-touch btn-sm px-3 mb-3 fw-semibold">
+                            <i class="bi bi-file-earmark-pdf-fill"></i> Descargar comprobante oficial (PDF)
+                        </a>
+                    {% endif %}
+                {% endif %}
+
+                <hr class="my-3">
+
+                <div class="row g-2 small">
+                    <div class="col-6">
+                        <span class="text-muted d-block">Recibido el</span>
+                        <strong>{{ registro.fecha|date:"d/m/Y H:i" }} hrs.</strong>
+                    </div>
+                    {% if analisis and analisis.departamento_asignado %}
+                        <div class="col-6">
+                            <span class="text-muted d-block">Dirección responsable</span>
+                            <strong>{{ analisis.departamento_asignado.nombre }}</strong>
+                        </div>
+                    {% elif analisis and analisis.departamento_sugerido %}
+                        <div class="col-6">
+                            <span class="text-muted d-block">Dirección responsable</span>
+                            <strong>{{ analisis.departamento_sugerido.nombre }}</strong>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (document.querySelector('.estado-pendiente')) {
+            setTimeout(function () { window.location.reload(); }, 30000);
+        }
+    });
+</script>
+{% endblock %}

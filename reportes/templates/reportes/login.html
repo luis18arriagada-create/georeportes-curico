@@ -1,0 +1,60 @@
+{% extends 'reportes/base.html' %}
+
+{% block title %}Acceso funcionarios - GeoReportes Curicó{% endblock %}
+
+{% block navbar %}
+    {% include 'reportes/_nav_ciudadano.html' %}
+{% endblock %}
+
+{% block content %}
+<div class="container py-3 pb-5" style="max-width: 440px;">
+    <div class="curico-card overflow-hidden">
+        <div class="curico-card-header-dark py-3 px-4 text-center">
+            <h1 class="h5 fw-bold mb-0"><i class="bi bi-shield-lock-fill me-2" style="color: var(--curico-oro);"></i>Acceso municipal</h1>
+            <small class="text-white-50">Ilustre Municipalidad de Curicó</small>
+        </div>
+        <div class="p-4">
+
+            {% if user.is_authenticated and not user.is_staff %}
+                <div class="alert alert-warning" role="alert">
+                    Tu cuenta (<strong>{{ user.get_username }}</strong>) no tiene permisos de funcionario.
+                    Ingresa con una cuenta autorizada.
+                </div>
+            {% endif %}
+
+            {% if form.errors %}
+                <div class="alert alert-danger" role="alert">
+                    Usuario o contraseña incorrectos. Verifica tus datos e intenta nuevamente.
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <div class="mb-3">
+                    <label for="id_username" class="form-label fw-semibold small">Usuario</label>
+                    <input type="text" name="username" id="id_username" class="form-control form-control-lg fs-6"
+                           value="{{ form.username.value|default_if_none:'' }}"
+                           autofocus autocapitalize="none" autocomplete="username" required>
+                </div>
+                <div class="mb-4">
+                    <label for="id_password" class="form-label fw-semibold small">Contraseña</label>
+                    <input type="password" name="password" id="id_password" class="form-control form-control-lg fs-6"
+                           autocomplete="current-password" required>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-curico btn-touch fw-bold">
+                        <i class="bi bi-box-arrow-in-right"></i> Ingresar al sistema
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center border-top mt-4 pt-3 small text-muted">
+                ¿Eres vecino de Curicó? No necesitas cuenta:
+                <a href="{% url 'subir_ubicacion' %}" class="fw-semibold">envía tu reporte aquí</a>.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

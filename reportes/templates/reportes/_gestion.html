@@ -1,0 +1,216 @@
+{% comment %} Panel de gestión municipal (ERS-RF-06, RF-07, RF-08, RF-09). Solo funcionarios.
+   Requiere: registro, analisis, semaforo, form_asignar, form_cerrar, form_corregir_ia.
+{% endcomment %}
+<hr class="my-4">
+<h2 class="h6 fw-bold mb-3">🗂️ Gestión municipal</h2>
+
+{# Reportes duplicados agrupados bajo este expediente (ERS-RF-05) #}
+{% if adhesiones %}
+    <div class="curico-card overflow-hidden mb-3">
+        <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center" style="background-color: var(--curico-bg);">
+            <span class="fw-semibold small">
+                📎 Reportes adheridos a este expediente ({{ adhesiones|length }})
+            </span>
+            <span class="text-muted small">Atendidos por la misma cuadrilla</span>
+        </div>
+        <div class="list-group list-group-flush">
+            {% for h in adhesiones %}
+                <div class="list-group-item d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                    <div class="d-flex align-items-center gap-3">
+                        {% if h.imagen %}
+                            <a href="{% url 'detalle_ubicacion' pk=h.pk %}">
+                                <img src="{{ h.imagen.url }}" alt="Foto {{ h.folio }}" class="rounded border" style="width: 68px; height: 68px; object-fit: cover;">
+                            </a>
+                        {% endif %}
+                        <div>
+                            <div class="fw-semibold">
+                                <a href="{% url 'detalle_ubicacion' pk=h.pk %}" class="text-decoration-none">{{ h.folio }}</a>
+                                <span class="text-muted small fw-normal ms-2">{{ h.fecha|date:"d/m/Y H:i" }} hrs.</span>
+                            </div>
+                            <div class="small text-secondary">
+                                GPS: {{ h.latitud|floatformat:5 }}, {{ h.longitud|floatformat:5 }}
+                            </div>
+                            <div class="small text-dark mt-1">
+                                {{ h.descripcion|default:"Sin descripción proporcionada."|truncatechars:120 }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="{% url 'detalle_ubicacion' pk=h.pk %}" class="btn btn-curico-outline btn-sm">Ver detalle</a>
+                        <form method="post" onsubmit="return confirm('¿Desvincular {{ h.folio }} como un expediente independiente?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="desvincular_adhesion">
+                            <input type="hidden" name="hijo_id" value="{{ h.pk }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Desvincular</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+{# Origen de clasificación y corrección opcional (KPI P_IA sin fricción) #}
+<div class="d-flex align-items-center flex-wrap gap-2 mb-2 small">
+    <span class="text-muted">Clasificación:</span>
+    <span class="badge bg-light text-dark border">{{ analisis.get_origen_clasificacion_display }}</span>
+    {% if analisis.origen_clasificacion == 'IA' %}
+        {% if analisis.clasificacion_validada == True %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle">✓ Validada en gestión (P_IA)</span>
+        {% elif analisis.clasificacion_validada == False %}
+            <span class="badge bg-warning-subtle text-dark border border-warning-subtle">✎ Corregida por funcionario (P_IA)</span>
+        {% endif %}
+    {% endif %}
+    {% if analisis.estado != 'TERMINADO' and form_corregir_ia %}
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm py-0"
+                data-bs-toggle="collapse"
+                data-bs-target="#panel-corregir-ia"
+                aria-expanded="{% if abrir_corregir_ia %}true{% else %}false{% endif %}"
+                aria-controls="panel-corregir-ia">
+            ✎ Corregir clasificación
+        </button>
+    {% endif %}
+</div>
+{% if analisis.origen_clasificacion == 'IA' and analisis.clasificacion_validada == None and analisis.estado != 'TERMINADO' %}
+    <p class="small text-muted mb-3">
+        Si la clasificación es correcta no necesitas hacer nada: se valida automáticamente al aceptar o asignar el reporte.
+    </p>
+{% endif %}
+
+{% if analisis.estado != 'TERMINADO' and form_corregir_ia %}
+    <div class="collapse{% if abrir_corregir_ia %} show{% endif %} mb-3" id="panel-corregir-ia">
+        <form method="post" class="border rounded-3 p-3" style="background-color: var(--curico-bg);">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="corregir_ia">
+            <h3 class="h6 fw-semibold mb-2">Corregir clasificación actual</h3>
+            <p class="small text-muted mb-3">
+                Úsalo solo si la IA equivocó el departamento, la urgencia, el sector o el diagnóstico técnico.
+            </p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="{{ form_corregir_ia.departamento.id_for_label }}">{{ form_corregir_ia.departamento.label }}</label>
+                    {{ form_corregir_ia.departamento }}
+                    {% for error in form_corregir_ia.departamento.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="{{ form_corregir_ia.prioridad.id_for_label }}">{{ form_corregir_ia.prioridad.label }}</label>
+                    {{ form_corregir_ia.prioridad }}
+                    {% for error in form_corregir_ia.prioridad.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold" for="{{ form_corregir_ia.sector_afectado.id_for_label }}">{{ form_corregir_ia.sector_afectado.label }}</label>
+                    {{ form_corregir_ia.sector_afectado }}
+                    {% for error in form_corregir_ia.sector_afectado.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold" for="{{ form_corregir_ia.diagnostico.id_for_label }}">{{ form_corregir_ia.diagnostico.label }}</label>
+                    {{ form_corregir_ia.diagnostico }}
+                    {% for error in form_corregir_ia.diagnostico.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-warning btn-sm fw-semibold text-dark">💾 Guardar corrección</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#panel-corregir-ia">Cancelar</button>
+            </div>
+        </form>
+    </div>
+{% endif %}
+
+{# Semáforo de plazo legal en días hábiles #}
+{% if semaforo %}
+    <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+        <span class="fw-semibold small">Plazo legal (días hábiles):</span>
+        <span class="badge bg-{{ semaforo.clase }}{% if semaforo.clase == 'warning' %} text-dark{% endif %} fs-6">
+            {{ semaforo.color }} · {{ semaforo.dias }} día{{ semaforo.dias|pluralize }}{% if semaforo.cerrado %} (al cierre){% endif %}
+        </span>
+    </div>
+{% endif %}
+
+{% if not analisis.fecha_recepcion %}
+
+    {# Paso 1: aceptación formal #}
+    <div class="alert alert-light border mb-3" style="background-color: var(--curico-oro-soft); border-color: #ebd0a0 !important;">
+        El reporte aún no fue aceptado formalmente. Al aceptarlo se emite el comprobante de recepción
+        (PDF con folio y código QR) y <strong>comienza el conteo de días hábiles</strong> (Ley 19.880).
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="recepcionar">
+        <button type="submit" class="btn btn-curico btn-touch fw-semibold px-4">✅ Aceptar reporte y emitir comprobante</button>
+    </form>
+
+{% else %}
+
+    <div class="d-flex align-items-center flex-wrap gap-2 mb-3 small text-secondary">
+        <span>Recepción formal: <strong class="text-dark">{{ analisis.fecha_recepcion|date:"d/m/Y H:i" }} hrs.</strong></span>
+        <a href="{% url 'comprobante_pdf' codigo=registro.codigo_seguimiento %}" class="btn btn-outline-secondary btn-sm">📄 Comprobante PDF</a>
+    </div>
+
+    {% if analisis.departamento_asignado %}
+        <p class="small mb-3">
+            Asignado a <strong>{{ analisis.departamento_asignado.nombre }}</strong>
+            {% if analisis.fecha_inspeccion %}· inspección programada el <strong>{{ analisis.fecha_inspeccion|date:"d/m/Y" }}</strong>{% endif %}
+        </p>
+    {% endif %}
+
+    {% if analisis.estado == 'TERMINADO' %}
+
+        {# Expediente cerrado #}
+        <div class="alert alert-success rounded-3">
+            <strong>Expediente cerrado</strong> el {{ analisis.fecha_cierre|date:"d/m/Y H:i" }} hrs.
+            {% if analisis.observaciones_cierre %}<div class="mt-1">{{ analisis.observaciones_cierre }}</div>{% endif %}
+            {% if analisis.foto_cierre %}
+                <img src="{{ analisis.foto_cierre.url }}" alt="Evidencia del trabajo realizado" class="img-fluid rounded border mt-2" style="max-height: 260px;">
+            {% endif %}
+        </div>
+
+    {% else %}
+
+        {# Paso 2: asignación (también permite reasignar mientras está en proceso) #}
+        <form method="post" class="border rounded-3 p-3 mb-3" style="background-color: var(--curico-bg);">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="asignar">
+            <h3 class="h6 fw-semibold mb-3">{% if analisis.estado == 'EN_PROCESO' %}Reasignar{% else %}Asignar a una dirección municipal{% endif %}</h3>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="{{ form_asignar.departamento.id_for_label }}">{{ form_asignar.departamento.label }}</label>
+                    {{ form_asignar.departamento }}
+                    {% for error in form_asignar.departamento.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="{{ form_asignar.fecha_inspeccion.id_for_label }}">{{ form_asignar.fecha_inspeccion.label }}</label>
+                    {{ form_asignar.fecha_inspeccion }}
+                    {% for error in form_asignar.fecha_inspeccion.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-curico btn-sm fw-semibold mt-3">📌 Guardar asignación</button>
+            <span class="small text-muted ms-2">Se avisará por correo a la dirección si tiene uno configurado.</span>
+        </form>
+
+        {# Paso 3: cierre con evidencia (solo si ya está asignado / en proceso) #}
+        {% if analisis.estado == 'EN_PROCESO' %}
+            <form method="post" enctype="multipart/form-data" class="border rounded-3 p-3 mb-3 bg-white">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="cerrar">
+                <h3 class="h6 fw-semibold mb-3">Cerrar con evidencia fotográfica</h3>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form_cerrar.foto_cierre.id_for_label }}">{{ form_cerrar.foto_cierre.label }}</label>
+                    {{ form_cerrar.foto_cierre }}
+                    {% for error in form_cerrar.foto_cierre.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form_cerrar.observaciones.id_for_label }}">{{ form_cerrar.observaciones.label }}</label>
+                    {{ form_cerrar.observaciones }}
+                </div>
+                <button type="submit" class="btn btn-success btn-sm fw-semibold">🏁 Cerrar expediente y notificar al ciudadano</button>
+                {% if registro.email_contacto %}
+                    <span class="small text-muted ms-2">Se enviará un correo a {{ registro.email_contacto }}.</span>
+                {% else %}
+                    <span class="small text-muted ms-2">El ciudadano no dejó correo: no se enviará notificación.</span>
+                {% endif %}
+            </form>
+        {% endif %}
+
+    {% endif %}
+{% endif %}

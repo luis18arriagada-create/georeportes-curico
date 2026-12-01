@@ -1,0 +1,50 @@
+{% comment %}
+Menú institucional oscuro para el panel municipal (funcionarios / staff).
+Parámetro opcional: activo = panel | mapa | departamentos
+{% endcomment %}
+<nav class="navbar navbar-expand-lg navbar-dark curico-navbar-panel mb-4 py-2">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 me-3" href="{% url 'lista_ubicaciones' %}">
+            <span class="curico-brand-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+                    <circle cx="12" cy="11" r="2.2"/>
+                </svg>
+            </span>
+            <span>
+                <span class="d-block curico-brand-title fs-6 text-white">GeoReportes <span class="badge rounded-pill text-dark ms-1" style="background-color: var(--curico-oro); font-size: 0.7rem;">Panel</span></span>
+                <span class="d-block curico-brand-sub text-white-50">Municipalidad de Curicó</span>
+            </span>
+        </a>
+
+        <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#navPanelMenu" aria-controls="navPanelMenu" aria-expanded="false" aria-label="Abrir menú del panel">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse mt-2 mt-lg-0" id="navPanelMenu">
+            <div class="d-flex flex-wrap gap-2 me-auto">
+                <a href="{% url 'lista_ubicaciones' %}" class="btn btn-sm {% if activo == 'panel' %}btn-light fw-semibold{% else %}btn-outline-light{% endif %}">
+                    <i class="bi bi-card-checklist me-1"></i>Reportes
+                </a>
+                <a href="{% url 'mapa_calor' %}" class="btn btn-sm {% if activo == 'mapa' %}btn-light fw-semibold{% else %}btn-outline-light{% endif %}">
+                    <i class="bi bi-geo-alt-fill me-1"></i>Mapa de calor
+                </a>
+                <a href="{% url 'tabla_departamentos' %}" class="btn btn-sm {% if activo == 'departamentos' %}btn-light fw-semibold{% else %}btn-outline-light{% endif %}">
+                    <i class="bi bi-building me-1"></i>Departamentos
+                </a>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center mt-2 mt-lg-0">
+                <span class="badge rounded-pill text-dark" style="background-color: var(--curico-oro-soft);">Staff municipal</span>
+                <a href="{% url 'inicio' %}" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-eye me-1"></i>Vista ciudadano
+                </a>
+                <form method="post" action="{% url 'logout' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                        <i class="bi bi-box-arrow-right me-1"></i>Salir ({{ user.get_username }})
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>

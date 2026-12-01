@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ titulo }}</title>
+</head>
+<body style="margin:0; padding:0; background-color:#faf7f2; font-family:'Segoe UI', Arial, Helvetica, sans-serif; color:#1f2937;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#faf7f2; padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px; width:100%; background-color:#ffffff; border-radius:12px; overflow:hidden; border:1px solid #e7dfd3;">
+          <!-- Encabezado institucional Curicó -->
+          <tr>
+            <td style="background-color:#7a1632; padding:20px 24px; border-bottom:4px solid #d4a234;">
+              <div style="font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:#f7e7c0; font-weight:700;">
+                Ilustre Municipalidad de Curicó
+              </div>
+              <div style="font-size:20px; font-weight:700; color:#ffffff; margin-top:4px;">
+                GeoReportes Ciudadanos
+              </div>
+            </td>
+          </tr>
+
+          <!-- Cuerpo principal -->
+          <tr>
+            <td style="padding:24px;">
+              {% if etiqueta_estado %}
+              <div style="margin-bottom:14px;">
+                <span style="display:inline-block; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700; background-color:{{ color_estado|default:'#7a1632' }}; color:#ffffff;">
+                  {{ etiqueta_estado }}
+                </span>
+              </div>
+              {% endif %}
+
+              <h1 style="margin:0 0 12px 0; font-size:20px; line-height:1.3; color:#111827;">
+                {{ titulo }}
+              </h1>
+
+              <p style="margin:0 0 18px 0; font-size:15px; line-height:1.55; color:#374151;">
+                {{ intro }}
+              </p>
+
+              {% if filas %}
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse; margin-bottom:18px; background-color:#fcfaf7; border:1px solid #ece4d8; border-radius:8px;">
+                {% for etiqueta, valor in filas %}
+                <tr>
+                  <td style="padding:9px 14px; font-size:13px; font-weight:700; color:#5b4b3f; width:38%; border-bottom:1px solid #ece4d8; vertical-align:top;">
+                    {{ etiqueta }}
+                  </td>
+                  <td style="padding:9px 14px; font-size:13px; color:#111827; border-bottom:1px solid #ece4d8; vertical-align:top;">
+                    {{ valor }}
+                  </td>
+                </tr>
+                {% endfor %}
+              </table>
+              {% endif %}
+
+              {% if bloque_texto %}
+              <div style="margin-bottom:18px; padding:12px 14px; background-color:#f9f5ee; border-left:4px solid #d4a234; border-radius:4px;">
+                {% if bloque_titulo %}
+                <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:#7a1632; margin-bottom:4px;">
+                  {{ bloque_titulo }}
+                </div>
+                {% endif %}
+                <div style="font-size:14px; line-height:1.5; color:#1f2937;">
+                  {{ bloque_texto }}
+                </div>
+              </div>
+              {% endif %}
+
+              {% if nota_adjunto %}
+              <p style="margin:0 0 18px 0; font-size:14px; line-height:1.5; color:#4b5563;">
+                {{ nota_adjunto }}
+              </p>
+              {% endif %}
+
+              {% if cta_url %}
+              <div style="margin:22px 0 8px 0; text-align:center;">
+                <a href="{{ cta_url }}" style="display:inline-block; padding:12px 22px; background-color:#7a1632; color:#ffffff; text-decoration:none; font-weight:700; font-size:14px; border-radius:8px;">
+                  {{ cta_texto|default:"Ver seguimiento del reporte" }}
+                </a>
+              </div>
+              <div style="text-align:center; font-size:12px; color:#6b7280; word-break:break-all; margin-top:8px;">
+                Si el botón no abre, copia este enlace: {{ cta_url }}
+              </div>
+              {% endif %}
+            </td>
+          </tr>
+
+          <!-- Pie institucional -->
+          <tr>
+            <td style="background-color:#f5efe6; padding:14px 24px; font-size:12px; color:#6b7280; border-top:1px solid #e7dfd3; text-align:center;">
+              <div>Ilustre Municipalidad de Curicó · Región del Maule · Trazabilidad Ley N.° 19.880 y Ley N.° 21.180</div>
+              {% if pie_extra %}
+              <div style="margin-top:4px;">{{ pie_extra }}</div>
+              {% endif %}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

@@ -1,0 +1,78 @@
+{% extends 'reportes/base.html' %}
+
+{% block title %}Verificación de comprobante - GeoReportes Curicó{% endblock %}
+
+{% block navbar %}
+    {% include 'reportes/_nav_ciudadano.html' with activo='seguimiento' %}
+{% endblock %}
+
+{% block content %}
+<div class="container pb-5" style="max-width: 680px;">
+    {% if valido and comprobante %}
+        <div class="curico-card overflow-hidden">
+            <div class="py-3 px-4 text-white text-center" style="background: linear-gradient(135deg, var(--curico-valle) 0%, #277242 100%);">
+                <h1 class="h5 fw-bold mb-0"><i class="bi bi-patch-check-fill me-2"></i>Comprobante oficial verificado</h1>
+            </div>
+            <div class="p-4">
+                <p class="text-secondary mb-4">
+                    Este código QR corresponde a un Comprobante de Recepción Digital auténtico emitido por la <strong>Ilustre Municipalidad de Curicó</strong>.
+                </p>
+
+                <div class="row g-3 small mb-4">
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 border h-100" style="background-color: var(--curico-bg);">
+                            <span class="text-muted d-block">Código de seguimiento</span>
+                            <strong class="fs-5 font-monospace text-dark">{{ registro.codigo_seguimiento }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 rounded-3 border h-100" style="background-color: var(--curico-bg);">
+                            <span class="text-muted d-block mb-1">Estado actual</span>
+                            <span class="badge bg-{{ estado.clase }}{% if estado.clase == 'warning' or estado.clase == 'info' %} text-dark{% endif %} fs-6">
+                                {{ estado.etiqueta }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block">Recepción formal</span>
+                        <strong>{{ fecha_recepcion|date:"d/m/Y H:i" }} hrs.</strong>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block">Emisión del comprobante</span>
+                        <strong>{{ comprobante.timestamp_emision|date:"d/m/Y H:i" }} hrs.</strong>
+                    </div>
+                    <div class="col-12">
+                        <span class="text-muted d-block">Dirección / área responsable</span>
+                        <strong>{{ area_responsable|default:"Por asignar" }}</strong>
+                    </div>
+                    <div class="col-12">
+                        <span class="text-muted d-block mb-1">Hash de verificación (SHA-256)</span>
+                        <code class="d-block p-2 rounded border bg-light small text-break text-dark">{{ comprobante.codigo_qr_hash }}</code>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-sm-flex">
+                    <a href="{% url 'seguimiento' %}?codigo={{ registro.codigo_seguimiento }}" class="btn btn-curico btn-touch fw-semibold px-4">
+                        <i class="bi bi-search"></i> Ver seguimiento del reporte
+                    </a>
+                    <a href="{% url 'comprobante_pdf' codigo=registro.codigo_seguimiento %}" class="btn btn-outline-secondary btn-touch px-4">
+                        <i class="bi bi-file-earmark-pdf"></i> Descargar comprobante (PDF)
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="curico-card overflow-hidden">
+            <div class="bg-danger text-white py-3 px-4 text-center">
+                <h1 class="h5 fw-bold mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i>Comprobante no encontrado</h1>
+            </div>
+            <div class="p-4 text-center">
+                <p class="text-secondary mb-4">
+                    No existe ningún comprobante oficial registrado con el código de verificación proporcionado.
+                </p>
+                <a href="{% url 'seguimiento' %}" class="btn btn-curico btn-touch px-4">Ir a seguimiento</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

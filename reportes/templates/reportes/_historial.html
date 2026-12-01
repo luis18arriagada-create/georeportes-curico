@@ -1,0 +1,30 @@
+{# Historial de auditoría del reporte (ERS-RF-07). Requiere "historial". #}
+<div class="curico-card mb-4 overflow-hidden">
+    <div class="bg-white border-bottom px-4 py-3 fw-bold d-flex align-items-center justify-content-between">
+        <span><i class="bi bi-clock-history me-2 text-primary"></i>Historial de auditoría</span>
+        <span class="badge rounded-pill text-bg-light border">{{ historial|length }} evento{{ historial|length|pluralize }}</span>
+    </div>
+    <div class="p-4">
+        {% if historial %}
+            <ul class="curico-timeline">
+                {% for evento in historial %}
+                    <li class="curico-timeline-item">
+                        <span class="curico-timeline-dot" aria-hidden="true"></span>
+                        <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-1">
+                            <strong class="text-dark">{{ evento.get_accion_display }}</strong>
+                            <small class="text-muted">
+                                {{ evento.fecha|date:"d/m/Y H:i" }} hrs. ·
+                                {% if evento.usuario %}{{ evento.usuario.get_username }}{% else %}Sistema{% endif %}
+                            </small>
+                        </div>
+                        {% if evento.detalle %}
+                            <div class="small text-secondary mt-1">{{ evento.detalle }}</div>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted small mb-0">Sin eventos registrados todavía.</p>
+        {% endif %}
+    </div>
+</div>

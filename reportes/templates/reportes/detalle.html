@@ -1,0 +1,492 @@
+{% extends 'reportes/base.html' %}
+
+{% block title %}Detalle {{ registro.folio|default:registro.id }} - GeoReportes Curicó{% endblock %}
+
+{% block navbar %}
+    {% include 'reportes/_nav_panel.html' with activo='panel' %}
+{% endblock %}
+
+{% block content %}
+<div class="container pb-5" style="max-width: 840px;">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm rounded-3" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Cabecera del expediente -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a href="{% url 'lista_ubicaciones' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+            <span class="badge fs-6 px-3 py-2" style="background-color: var(--curico-panel-nav); color: #fff;">
+                Folio {{ registro.folio|default:"—" }}
+            </span>
+        </div>
+        <span class="text-secondary small">
+            Código ciudadano: <strong class="font-monospace text-dark">{{ registro.codigo_seguimiento|default:"—" }}</strong>
+        </span>
+    </div>
+
+    <!-- Fotografía del reporte -->
+    {% if registro.imagen %}
+        <div class="curico-card mb-4 overflow-hidden">
+            <a href="{{ registro.imagen.url }}" target="_blank" rel="noopener noreferrer" title="Abrir fotografía en tamaño completo">
+                <img src="{{ registro.imagen.url }}" alt="Fotografía del reporte" class="img-fluid" style="max-height: 460px; width: 100%; object-fit: cover;">
+            </a>
+            <div class="px-3 py-2 border-top bg-light small text-muted d-flex justify-content-between align-items-center">
+                <span>🔍 Haz clic en la imagen para abrirla en tamaño completo</span>
+                <a href="{{ registro.imagen.url }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold">Abrir imagen ↗</a>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if not analisis and not reporte_fallido and not registro.reporte_padre %}
+        <div class="curico-card overflow-hidden mb-4">
+            <div class="bg-white border-bottom px-4 py-3 fw-bold d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span>📄 Datos del reporte ciudadano</span>
+                <span class="badge rounded-pill text-bg-light border">{{ registro.fecha|date:"d/m/Y H:i" }} hrs.</span>
+            </div>
+            <div class="p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">📍 Dirección</strong>
+                        <p class="mb-0 text-dark fw-semibold">{{ registro.direccion|default:"No especificada" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">🌐 Coordenadas GPS</strong>
+                        <p class="mb-0 text-secondary font-monospace small">{{ registro.latitud }}, {{ registro.longitud }}</p>
+                    </div>
+                </div>
+                <div>
+                    <strong class="small text-muted d-block mb-1">📝 Descripción del Vecino</strong>
+                    <p class="mb-0 text-dark p-3 rounded-3 border" style="background-color: var(--curico-bg);">{{ registro.descripcion|default:"Sin descripción proporcionada." }}</p>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- CASO A: Adhesión duplicada (ERS-RF-05) -->
+    {% if registro.reporte_padre %}
+        <div class="curico-card overflow-hidden mb-4">
+            <div class="curico-card-header-dark py-3 px-4">
+                <h1 class="h6 mb-0 fw-bold">📎 Reporte adherido a otro expediente</h1>
+            </div>
+            <div class="p-4">
+                <p class="mb-2">
+                    Este reporte repite una falla ya registrada cerca de aquí (misma dirección municipal), por lo que se agrupó con el
+                    expediente
+                    <a href="{% url 'detalle_ubicacion' pk=registro.reporte_padre.pk %}" class="fw-bold">{{ registro.reporte_padre.folio }}</a>
+                    para no duplicar el trabajo de las cuadrillas.
+                </p>
+                <p class="text-secondary small mb-3">
+                    La gestión (aceptación, asignación y cierre) se hace en el expediente original. El ciudadano ve el avance de ese expediente.
+                </p>
+                <div class="rounded-3 border p-3 mb-3 small" style="background-color: var(--curico-bg);">
+                    <div class="row g-2">
+                        <div class="col-md-6"><strong>📅 Ingreso:</strong> {{ registro.fecha|date:"d/m/Y H:i" }} hrs.</div>
+                        <div class="col-md-6"><strong>🌐 GPS:</strong> {{ registro.latitud }}, {{ registro.longitud }}</div>
+                        <div class="col-12"><strong>📍 Dirección:</strong> {{ registro.direccion|default:"No especificada" }}</div>
+                        <div class="col-12"><strong>📝 Descripción del vecino:</strong> {{ registro.descripcion|default:"Sin descripción proporcionada." }}</div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'detalle_ubicacion' pk=registro.reporte_padre.pk %}" class="btn btn-curico btn-sm fw-semibold">Ir al expediente original</a>
+                    <form method="post" onsubmit="return confirm('¿Seguro que deseas desvincular este reporte para gestionarlo por separado?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="accion" value="desvincular_adhesion">
+                        <input type="hidden" name="hijo_id" value="{{ registro.pk }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">🔓 Desvincular como expediente independiente</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    {% elif registro.estado_analisis == 'PENDIENTE_ANALISIS' %}
+        <div class="curico-card overflow-hidden mb-4">
+            <div class="bg-warning text-dark py-3 px-4 text-center">
+                <h1 class="h6 mb-0 fw-bold">Registro Municipal #{{ registro.id }}</h1>
+            </div>
+            <div class="p-4 text-center py-5">
+                <div class="spinner-border text-warning mb-3" style="width: 3rem; height: 3rem;" role="status">
+                    <span class="visually-hidden">Pendiente de análisis...</span>
+                </div>
+                <h2 class="h5 fw-bold mb-2">⏳ Pendiente de Análisis</h2>
+                <p class="text-secondary mb-4 fs-6">
+                    Tu solicitud está pendiente de análisis automático (en cola o esperando reintento).
+                </p>
+                {% if registro.codigo_error_ia and registro.mensaje_error_ia %}
+                    <div class="alert alert-warning text-start small mx-auto mb-4" style="max-width: 540px;" role="alert">
+                        <strong>⚠️ Error {{ registro.codigo_error_ia }}:</strong> {{ registro.mensaje_error_ia }}
+                    </div>
+                {% endif %}
+                <form method="post" class="form-analizar-ia">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                        <a href="{% url 'lista_ubicaciones' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver al listado
+                        </a>
+                        <button type="submit" name="analizar" class="btn btn-warning fw-bold text-dark">
+                            🔄 Reintentar Análisis
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    {% elif registro.estado_analisis == 'EN_COLA' %}
+        <div class="curico-card overflow-hidden mb-4 estado-pendiente">
+            <div class="bg-warning text-dark py-3 px-4 text-center">
+                <h1 class="h6 mb-0 fw-bold">Registro Municipal #{{ registro.id }}</h1>
+            </div>
+            <div class="p-4 text-center py-5">
+                <div class="spinner-border text-warning mb-3" style="width: 3rem; height: 3rem;" role="status">
+                    <span class="visually-hidden">En cola...</span>
+                </div>
+                <h2 class="h5 fw-bold mb-2">⏳ En cola en Celery</h2>
+                <p class="text-secondary mb-2 fs-6">
+                    Tu solicitud fue encolada y está esperando que un worker la tome. Si lo necesitas, puedes clasificarla manualmente más abajo sin esperar.
+                </p>
+                <div class="small text-muted mb-3 aviso-autorefresco">Actualización automática cada 30 s.</div>
+                <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                    <a href="#clasificacion-manual" class="btn btn-curico fw-semibold">🛠️ Clasificar manualmente</a>
+                    <form method="post" class="form-analizar-ia d-inline">
+                        {% csrf_token %}
+                        <button type="submit" name="analizar" class="btn btn-outline-warning text-dark fw-semibold">🔄 Reintentar análisis IA</button>
+                    </form>
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.location.reload()">↻ Actualizar ahora</button>
+                    <a href="{% url 'lista_ubicaciones' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver al listado
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    {% elif registro.estado_analisis == 'PROCESANDO' %}
+        <div class="curico-card overflow-hidden mb-4 estado-pendiente">
+            <div class="bg-info text-dark py-3 px-4 text-center">
+                <h1 class="h6 mb-0 fw-bold">Registro Municipal #{{ registro.id }}</h1>
+            </div>
+            <div class="p-4 text-center py-5">
+                <div class="spinner-border text-info mb-3" style="width: 3rem; height: 3rem;" role="status">
+                    <span class="visually-hidden">Procesando...</span>
+                </div>
+                <h2 class="h5 fw-bold mb-2">🤖 Procesando con Gemini IA...</h2>
+                <p class="text-secondary mb-2 fs-6">
+                    Un worker de Celery está analizando la imagen en este momento. Si tarda o requiere atención inmediata, puedes clasificar manualmente más abajo sin esperar.
+                </p>
+                <div class="small text-muted mb-3 aviso-autorefresco">Actualización automática cada 30 s.</div>
+                <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                    <a href="#clasificacion-manual" class="btn btn-curico fw-semibold">🛠️ Clasificar manualmente</a>
+                    <form method="post" class="form-analizar-ia d-inline">
+                        {% csrf_token %}
+                        <button type="submit" name="analizar" class="btn btn-outline-warning text-dark fw-semibold">🔄 Reintentar análisis IA</button>
+                    </form>
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.location.reload()">↻ Actualizar ahora</button>
+                    <a href="{% url 'lista_ubicaciones' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver al listado
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    {% elif registro.estado_analisis == 'ERROR' %}
+        <div class="curico-card overflow-hidden mb-4">
+            <div class="bg-danger text-white py-3 px-4 text-center">
+                <h1 class="h6 mb-0 fw-bold">Registro Municipal #{{ registro.id }}</h1>
+            </div>
+            <div class="p-4 text-center py-5">
+                <h2 class="h5 fw-bold mb-2 text-danger">⚠️ Ocurrió un error al analizar este reporte</h2>
+                <p class="text-secondary mb-4 fs-6">
+                    La tarea de Celery falló (por ejemplo, un problema de conexión con la API de Gemini). Puedes intentarlo de nuevo.
+                </p>
+                <form method="post" class="form-analizar-ia">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                        <a href="{% url 'lista_ubicaciones' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver atrás
+                        </a>
+                        <button type="submit" name="analizar" class="btn btn-danger fw-bold">
+                            🔄 Reintentar Análisis
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    {% elif not analisis and not reporte_fallido %}
+        <div class="curico-card overflow-hidden mb-4">
+            <div class="curico-card-header py-3 px-4 text-center">
+                <h1 class="h6 mb-0 fw-bold">Registro Municipal #{{ registro.id }}</h1>
+            </div>
+            <div class="p-4 text-center py-5">
+                <p class="text-secondary mb-4 fs-5">
+                    El reporte fue recibido. Presiona el botón para procesar la inspección técnica mediante IA.
+                </p>
+                <form method="post" class="form-analizar-ia">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+                        <a href="{% url 'lista_ubicaciones' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver atrás
+                        </a>
+                        <button type="submit" name="analizar" class="btn btn-success fw-bold">
+                            ✨ Generar Inspección Técnica con Gemini IA
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    {% elif analisis %}
+        <div class="curico-card overflow-hidden mb-4">
+            <div class="curico-card-header-dark d-flex justify-content-between align-items-center flex-wrap gap-2 py-3 px-4">
+                <h1 class="h6 mb-0 fw-bold">📋 Inspección Técnica Municipal</h1>
+                <div class="d-flex gap-1">
+                    {% if analisis.estado == 'POR_REALIZAR' %}
+                        <span class="badge bg-warning text-dark fs-6">Por Realizar</span>
+                    {% elif analisis.estado == 'EN_PROCESO' %}
+                        <span class="badge bg-primary fs-6">En Proceso</span>
+                    {% elif analisis.estado == 'TERMINADO' %}
+                        <span class="badge bg-success fs-6">Terminado</span>
+                    {% endif %}
+
+                    {% if analisis.prioridad == 'Crítica' %}
+                        <span class="badge bg-danger fs-6">Prioridad Crítica</span>
+                    {% elif analisis.prioridad == 'Alta' %}
+                        <span class="badge bg-warning text-dark fs-6">Prioridad Alta</span>
+                    {% elif analisis.prioridad == 'Media' %}
+                        <span class="badge bg-info text-dark fs-6">Prioridad Media</span>
+                    {% else %}
+                        <span class="badge bg-light text-dark fs-6">Prioridad Baja</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">📍 Dirección</strong>
+                        <p class="mb-0 text-dark fw-semibold">{{ registro.direccion|default:"No especificada" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">📅 Fecha del Reporte</strong>
+                        <p class="mb-0 text-dark">{{ registro.fecha|date:"d/m/Y H:i" }} hrs.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">🌐 Coordenadas GPS</strong>
+                        <p class="mb-0 text-secondary font-monospace small">{{ registro.latitud }}, {{ registro.longitud }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">🏢 Área Responsable</strong>
+                        <p class="fw-bold mb-0" style="color: var(--curico-vino);">
+                            {% if analisis.departamento_asignado %}
+                                {{ analisis.departamento_asignado.nombre }}
+                            {% elif analisis.departamento_sugerido %}
+                                {{ analisis.departamento_sugerido.nombre }}
+                            {% else %}
+                                Sin clasificar
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">🚧 Sector Afectado</strong>
+                        <p class="mb-0 text-dark">{{ analisis.sector_afectado }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">🔍 Coherencia con Reporte</strong>
+                        {% if analisis.coincide_con_descripcion %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle mt-1">Coincide con la imagen</span>
+                        {% else %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle mt-1">Inconsistencia o anomalía no clara</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <strong class="small text-muted d-block mb-1">📝 Descripción del Vecino</strong>
+                    <p class="mb-0 text-dark p-3 rounded-3 border" style="background-color: var(--curico-bg);">
+                        {{ registro.descripcion|default:"Sin descripción proporcionada." }}
+                    </p>
+                </div>
+
+                <div class="p-3 rounded-3 border mb-4" style="background-color: var(--curico-bg);">
+                    <strong class="d-block mb-1 small text-muted">🛠️ Diagnóstico Técnico (IA)</strong>
+                    <p class="mb-0 text-dark" style="white-space: pre-wrap;">{{ analisis.diagnostico_ia }}</p>
+                </div>
+
+                {% include 'reportes/_gestion.html' %}
+
+                <div class="text-center pt-3">
+                    <a href="{% url 'lista_ubicaciones' %}" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-arrow-left"></i> Volver atrás
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    {% elif reporte_fallido %}
+        <div class="curico-card overflow-hidden mb-4">
+            <div class="bg-danger text-white d-flex justify-content-between align-items-center py-3 px-4">
+                <h1 class="h6 mb-0 fw-bold">⚠️ Reporte Desestimado / Rechazado</h1>
+                <span class="badge bg-light text-danger fs-6 fw-bold">Inválido</span>
+            </div>
+
+            <div class="p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">📍 Dirección Registrada</strong>
+                        <p class="mb-0 text-dark">{{ registro.direccion|default:"No especificada" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong class="small text-muted d-block">📅 Fecha de Descarte</strong>
+                        <p class="mb-0 text-dark">{{ reporte_fallido.fecha_descarte|date:"d/m/Y H:i" }} hrs.</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <strong class="small text-muted d-block">🚫 Motivo Principal de Descarte</strong>
+                    <div class="alert alert-danger mt-1 mb-0 fw-semibold">
+                        {{ reporte_fallido.get_motivo_descarte_display }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <strong class="small text-muted d-block mb-1">📝 Descripción Enviada por el Ciudadano</strong>
+                    <p class="mb-0 text-dark p-3 rounded-3 border" style="background-color: var(--curico-bg);">
+                        {{ registro.descripcion|default:"Sin descripción proporcionada." }}
+                    </p>
+                </div>
+
+                <div class="p-3 rounded-3 border border-danger-subtle mb-4" style="background-color: #FFF7F7;">
+                    <strong class="d-block mb-1 text-danger small">🤖 Explicación Detallada (IA)</strong>
+                    <p class="mb-0 text-dark" style="white-space: pre-wrap;">{{ reporte_fallido.analisis_ia }}</p>
+                </div>
+
+                {% if reporte_fallido.motivo_descarte == 'DERIVACION_EXTERNA' %}
+                    <div class="alert alert-warning">
+                        <strong>Derivación externa:</strong> {{ reporte_fallido.get_tipo_derivacion_display }}.
+                        Este reporte no es competencia municipal y no genera orden de trabajo.
+                    </div>
+                    {% include 'reportes/_emergencias.html' with tipo=reporte_fallido.tipo_derivacion %}
+                {% endif %}
+
+                <div class="text-center pt-3">
+                    <a href="{% url 'lista_ubicaciones' %}" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-arrow-left"></i> Volver atrás
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Contingencia (13.2.b): clasificación manual si la IA no está disponible o fue descartado -->
+    {% if not analisis and not registro.reporte_padre %}
+        <div class="curico-card overflow-hidden mb-4" id="clasificacion-manual">
+            <div class="bg-white border-bottom px-4 py-3 fw-bold d-flex justify-content-between align-items-center">
+                <span>🛠️ Clasificación manual (contingencia)</span>
+                <span class="badge rounded-pill text-bg-light border">RF-07 / 13.2.b</span>
+            </div>
+            <div class="p-4">
+                <p class="small text-secondary mb-3">
+                    Si Gemini no responde o deseas clasificar directamente este reporte sin esperar el análisis automático, asigna aquí su dirección y urgencia.
+                </p>
+                <form method="post" id="form-clasificacion-manual">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="clasificar_manual">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form_clasificar.departamento.id_for_label }}">{{ form_clasificar.departamento.label }}</label>
+                            {{ form_clasificar.departamento }}
+                            {% for error in form_clasificar.departamento.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="{{ form_clasificar.prioridad.id_for_label }}">{{ form_clasificar.prioridad.label }}</label>
+                            {{ form_clasificar.prioridad }}
+                            {% for error in form_clasificar.prioridad.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold" for="{{ form_clasificar.sector_afectado.id_for_label }}">{{ form_clasificar.sector_afectado.label }}</label>
+                            {{ form_clasificar.sector_afectado }}
+                            {% for error in form_clasificar.sector_afectado.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold" for="{{ form_clasificar.diagnostico.id_for_label }}">{{ form_clasificar.diagnostico.label }}</label>
+                            {{ form_clasificar.diagnostico }}
+                            {% for error in form_clasificar.diagnostico.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-curico-outline btn-sm fw-semibold">
+                        📝 Guardar clasificación manual
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+    {% include 'reportes/_historial.html' %}
+
+</div>
+
+<!-- Modal de Carga -->
+<div class="modal fade" id="modalCargaIA" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg text-center p-4 rounded-4">
+            <div class="modal-body py-4">
+                <div class="spinner-border mb-3" style="width: 3.5rem; height: 3.5rem; color: var(--curico-vino);" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <h5 class="fw-bold mb-2">Enviando a la cola de Gemini IA...</h5>
+                <p class="text-muted mb-0 fs-6">Por favor espera un momento mientras encolamos el análisis del reporte municipal.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const formularios = document.querySelectorAll('.form-analizar-ia');
+        const modalElement = document.getElementById('modalCargaIA');
+
+        if (formularios && modalElement) {
+            const modalCarga = new bootstrap.Modal(modalElement);
+            formularios.forEach(form => {
+                form.addEventListener('submit', function() {
+                    modalCarga.show();
+                });
+            });
+        }
+
+        const hayPendiente = document.querySelector('.estado-pendiente');
+        const formManual = document.getElementById('form-clasificacion-manual');
+        let timerRefresco = null;
+
+        if (hayPendiente) {
+            timerRefresco = setTimeout(function () {
+                window.location.reload();
+            }, 30000);
+        }
+
+        if (formManual) {
+            const pausarRefresco = function () {
+                if (timerRefresco !== null) {
+                    clearTimeout(timerRefresco);
+                    timerRefresco = null;
+                    document.querySelectorAll('.aviso-autorefresco').forEach(function (el) {
+                        el.textContent = 'Auto-actualización pausada mientras completas la clasificación manual.';
+                    });
+                }
+            };
+            ['focusin', 'input', 'change'].forEach(function (evento) {
+                formManual.addEventListener(evento, pausarRefresco);
+            });
+        }
+    });
+</script>
+{% endblock %}

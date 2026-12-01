@@ -1,0 +1,65 @@
+{% comment %}
+Teléfonos de emergencia y fauna silvestre en Curicó / Maule (ERS-RF-04).
+Parámetro opcional "tipo": DELITO | EMERGENCIA_MEDICA | INCENDIO | FAUNA_SILVESTRE.
+{% endcomment %}
+<div class="curico-card border-danger-subtle p-3 p-md-4" style="background-color: #FFF7F7;" role="region" aria-label="Canales de emergencia directa">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="badge bg-danger rounded-pill px-2 py-1">Urgencias 24/7</span>
+        <h6 class="fw-bold text-danger mb-0">
+            {% if tipo == 'FAUNA_SILVESTRE' %}🐾 Fauna silvestre: contacta al SAG{% else %}🚨 ¿Hay peligro inmediato? Llama directo{% endif %}
+        </h6>
+    </div>
+    <div class="row g-2 text-center">
+        <div class="col-6 col-md">
+            <a href="tel:133" class="text-decoration-none d-block h-100">
+                <div class="bg-white border rounded-3 p-2 h-100 {% if tipo == 'DELITO' %}border-danger border-3{% endif %}">
+                    <div class="small text-muted">Carabineros</div>
+                    <div class="fs-3 fw-bold text-danger">133</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md">
+            <a href="tel:134" class="text-decoration-none d-block h-100">
+                <div class="bg-white border rounded-3 p-2 h-100 {% if tipo == 'DELITO' %}border-danger border-3{% endif %}">
+                    <div class="small text-muted">PDI</div>
+                    <div class="fs-3 fw-bold text-danger">134</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md">
+            <a href="tel:131" class="text-decoration-none d-block h-100">
+                <div class="bg-white border rounded-3 p-2 h-100 {% if tipo == 'EMERGENCIA_MEDICA' %}border-danger border-3{% endif %}">
+                    <div class="small text-muted">SAMU</div>
+                    <div class="fs-3 fw-bold text-danger">131</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md">
+            <a href="tel:132" class="text-decoration-none d-block h-100">
+                <div class="bg-white border rounded-3 p-2 h-100 {% if tipo == 'INCENDIO' %}border-danger border-3{% endif %}">
+                    <div class="small text-muted">Bomberos</div>
+                    <div class="fs-3 fw-bold text-danger">132</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-3">
+            <a href="tel:+56223451100" class="text-decoration-none d-block h-100">
+                <div class="bg-white border rounded-3 p-2 h-100 {% if tipo == 'FAUNA_SILVESTRE' %}border-danger border-3{% endif %}">
+                    <div class="small text-muted">SAG · fauna silvestre</div>
+                    <div class="fs-5 fw-bold text-danger">+56 2 2345 1100</div>
+                    <div class="small text-muted">Lun–vie 9:00–18:00</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    {% if tipo == 'FAUNA_SILVESTRE' %}
+        <hr class="my-3">
+        <ul class="small mb-0 text-start text-dark">
+            <li>Llama a la mesa de ayuda del SAG <strong>solo si el animal está herido, atrapado o desorientado</strong>.</li>
+            <li>También puedes enviar fotos o videos, junto con un teléfono de contacto, a <strong>contacto.maule@sag.gob.cl</strong>.</li>
+            <li>Fuera del horario del SAG, o si el animal representa un peligro inmediato, llama a Carabineros al <strong>133</strong>.</li>
+            <li>Si el animal está sano, <strong>no lo molestes ni lo alimentes</strong> y no te lo lleves a casa: déjalo que se reubique solo.</li>
+        </ul>
+    {% endif %}
+</div>

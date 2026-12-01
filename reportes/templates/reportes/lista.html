@@ -1,0 +1,388 @@
+{% extends 'reportes/base.html' %}
+
+{% block title %}Panel de Gestión - GeoReportes Curicó{% endblock %}
+
+{% block navbar %}
+    {% include 'reportes/_nav_panel.html' with activo='panel' %}
+{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+        <div>
+            <h1 class="h4 fw-bold text-dark mb-0">Panel de Gestión Ciudadana · Curicó</h1>
+            <small class="text-muted">Monitoreo operativo, semáforo normativo (Ley 19.880) y derivación por dirección</small>
+        </div>
+        <span class="badge rounded-pill fs-6 px-3 py-2" style="background-color: var(--curico-vino); color: #fff;">
+            {{ registros|length }} reporte{{ registros|length|pluralize }}
+        </span>
+    </div>
+
+    {% if aviso_feriados %}
+        <div class="alert alert-warning shadow-sm rounded-3" role="alert">
+            ⚠️ No hay feriados cargados para este año, por lo que el semáforo de plazos podría contar mal.
+            Ejecuta <code>python manage.py cargar_feriados</code> o agrégalos en el panel de administración.
+        </div>
+    {% endif %}
+
+    <!-- Resumen del panel: cada tarjeta filtra rápido la lista -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="?estado=por_realizar" class="curico-kpi-link">
+                <div class="curico-card h-100 border-start border-4 border-warning p-2 px-3">
+                    <div class="small text-muted">🕒 Por realizar</div>
+                    <div class="fs-3 fw-bold text-dark">{{ resumen.por_realizar }}</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="?estado=en_proceso" class="curico-kpi-link">
+                <div class="curico-card h-100 border-start border-4 border-primary p-2 px-3">
+                    <div class="small text-muted">🔧 En proceso</div>
+                    <div class="fs-3 fw-bold text-dark">{{ resumen.en_proceso }}</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="?plazo=Rojo" class="curico-kpi-link">
+                <div class="curico-card h-100 border-start border-4 border-danger p-2 px-3">
+                    <div class="small text-muted">🚨 Plazo en rojo</div>
+                    <div class="fs-3 fw-bold text-danger">{{ resumen.rojo }}</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="?estado=terminado" class="curico-kpi-link">
+                <div class="curico-card h-100 border-start border-4 border-success p-2 px-3">
+                    <div class="small text-muted">✅ Terminados</div>
+                    <div class="fs-3 fw-bold text-success">{{ resumen.terminado }}</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="?estado=pendiente_ia" class="curico-kpi-link">
+                <div class="curico-card h-100 border-start border-4 border-info p-2 px-3">
+                    <div class="small text-muted">🤖 Sin analizar</div>
+                    <div class="fs-3 fw-bold text-dark">{{ resumen.pendiente_ia }}</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="?estado=descartado" class="curico-kpi-link">
+                <div class="curico-card h-100 border-start border-4 border-secondary p-2 px-3">
+                    <div class="small text-muted">🚫 Descartados</div>
+                    <div class="fs-3 fw-bold text-secondary">{{ resumen.descartado }}</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Indicadores KPI operativos (Sección 11.1) -->
+    <div class="row g-2 mb-4 small">
+        <div class="col-sm-6 col-xl-3">
+            <div class="curico-stat-box d-flex justify-content-between align-items-center">
+                <span class="text-muted">Tasa de deduplicación (TDR)</span>
+                <strong class="text-dark">{{ kpis.tdr }}% <span class="text-muted fw-normal">({{ kpis.adhesiones }}/{{ kpis.total_reportes }})</span></strong>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="curico-stat-box d-flex justify-content-between align-items-center">
+                <span class="text-muted">Cumplimiento de plazos (ICPL)</span>
+                <strong class="text-dark">{{ kpis.icpl }}% <span class="text-muted fw-normal">({{ kpis.cerrados_en_plazo }}/{{ kpis.cerrados }})</span></strong>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="curico-stat-box d-flex justify-content-between align-items-center">
+                <span class="text-muted">Precisión IA (P_IA)</span>
+                <strong class="text-dark">
+                    {% if kpis.p_ia is not None %}
+                        {{ kpis.p_ia }}% <span class="text-muted fw-normal">({{ kpis.ia_validados }}/{{ kpis.ia_evaluados }})</span>
+                    {% else %}
+                        <span class="text-muted fw-normal">Sin evaluaciones</span>
+                    {% endif %}
+                </strong>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="curico-stat-box d-flex justify-content-between align-items-center">
+                <span class="text-muted">Tiempo clasificación (T_clasif.)</span>
+                <strong class="text-dark">
+                    {% if kpis.t_clasificacion_seg is not None %}
+                        {{ kpis.t_clasificacion_seg }} s
+                        <span class="text-muted fw-normal" title="Reducción respecto a 24 h manuales">(-{{ kpis.reduccion_t_clasificacion }}%)</span>
+                    {% else %}
+                        <span class="text-muted fw-normal">Sin mediciones</span>
+                    {% endif %}
+                </strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros de la lista (ERS-IU-02) -->
+    <form method="get" class="curico-card mb-4 p-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold mb-1" for="f-estado">Estado</label>
+                <select name="estado" id="f-estado" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    {% for valor, nombre in estados_opciones %}
+                        <option value="{{ valor }}"{% if filtros.estado == valor %} selected{% endif %}>{{ nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold mb-1" for="f-departamento">Dirección municipal</label>
+                <select name="departamento" id="f-departamento" class="form-select form-select-sm">
+                    <option value="">Todas</option>
+                    {% for d in departamentos %}
+                        <option value="{{ d.pk }}"{% if filtros.departamento == d.pk|stringformat:"s" %} selected{% endif %}>{{ d.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1" for="f-prioridad">Urgencia</label>
+                <select name="prioridad" id="f-prioridad" class="form-select form-select-sm">
+                    <option value="">Todas</option>
+                    {% for p in prioridades %}
+                        <option value="{{ p }}"{% if filtros.prioridad == p %} selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1" for="f-plazo">Plazo</label>
+                <select name="plazo" id="f-plazo" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    {% for p in plazos %}
+                        <option value="{{ p }}"{% if filtros.plazo == p %} selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-curico btn-sm flex-fill fw-semibold">Filtrar</button>
+                <a href="{% url 'lista_ubicaciones' %}" class="btn btn-outline-secondary btn-sm">Limpiar</a>
+            </div>
+        </div>
+        <div class="form-check mt-2 mb-0">
+            <input class="form-check-input" type="checkbox" name="adhesiones" value="1" id="f-adhesiones"
+                   {% if filtros.adhesiones == '1' %}checked{% endif %}>
+            <label class="form-check-label small text-secondary" for="f-adhesiones">
+                Solo expedientes con reportes adheridos
+            </label>
+        </div>
+    </form>
+
+    {% if registros %}
+        <div class="curico-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 curico-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 170px;">Folio</th>
+                            <th scope="col" style="width: 90px;">Imagen</th>
+                            <th scope="col">Dirección / Ubicación</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Estado y plazo</th>
+                            <th scope="col" class="text-end" style="width: 170px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for registro in registros %}
+                            <tr>
+                                <td class="fw-bold text-nowrap">
+                                    {{ registro.folio|default:registro.id }}
+                                    {% if registro.n_adhesiones %}
+                                        <button type="button"
+                                                class="btn btn-outline-secondary btn-sm py-0 px-2 mt-1 d-block"
+                                                data-bs-toggle="collapse"
+                                                data-bs-target="#adhesiones-{{ registro.pk }}"
+                                                aria-expanded="false"
+                                                aria-controls="adhesiones-{{ registro.pk }}">
+                                            📎 +{{ registro.n_adhesiones }} adherido{{ registro.n_adhesiones|pluralize }} ▾
+                                        </button>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if registro.imagen %}
+                                        <img src="{{ registro.imagen.url }}" alt="Fotografía" class="rounded-3 border" style="width: 60px; height: 60px; object-fit: cover;">
+                                    {% else %}
+                                        <span class="text-muted small">Sin imagen</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark text-truncate" style="max-width: 280px;" title="{{ registro.direccion }}">
+                                        📍 {{ registro.direccion|default:"Dirección no especificada"|truncatewords:6 }}
+                                    </div>
+                                    <small class="text-muted">
+                                        GPS: {{ registro.latitud|floatformat:4 }}, {{ registro.longitud|floatformat:4 }}
+                                    </small>
+                                </td>
+                                <td>
+                                    <small class="text-secondary">
+                                        {{ registro.fecha|date:"d/m/Y H:i" }}
+                                    </small>
+                                </td>
+                                <td>
+                                    {% if registro.estado_analisis == 'PENDIENTE_ANALISIS' %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-hourglass-split"></i> Pendiente de Análisis
+                                        </span>
+                                    {% elif registro.estado_analisis == 'EN_COLA' %}
+                                        <span class="badge bg-warning text-dark estado-pendiente">
+                                            <i class="bi bi-hourglass-split"></i> En cola (Celery)
+                                        </span>
+                                    {% elif registro.estado_analisis == 'PROCESANDO' %}
+                                        <span class="badge bg-info text-dark estado-pendiente">
+                                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                            Procesando con IA...
+                                        </span>
+                                    {% elif registro.estado_analisis == 'ERROR' %}
+                                        <span class="badge bg-danger">Error al analizar</span>
+                                        <small class="d-block text-danger mt-1 fw-semibold">⚠️ Reintenta el análisis</small>
+
+                                    {% elif registro.analisis %}
+                                        {% if registro.analisis.estado == 'POR_REALIZAR' %}
+                                            <span class="badge bg-warning text-dark">Por Realizar</span>
+                                        {% elif registro.analisis.estado == 'EN_PROCESO' %}
+                                            <span class="badge bg-primary">En Proceso</span>
+                                        {% elif registro.analisis.estado == 'TERMINADO' %}
+                                            <span class="badge bg-success">Terminado</span>
+                                        {% endif %}
+
+                                        <small class="d-block text-muted mt-1">
+                                            Urgencia: <strong>{{ registro.analisis.prioridad|default:"Baja" }}</strong>
+                                        </small>
+
+                                        {% if registro.semaforo %}
+                                            <small class="d-block mt-1">
+                                                Plazo:
+                                                <span class="badge bg-{{ registro.semaforo.clase }}{% if registro.semaforo.clase == 'warning' %} text-dark{% endif %}">{{ registro.semaforo.color }}</span>
+                                                {{ registro.semaforo.dias }} día{{ registro.semaforo.dias|pluralize }} háb.{% if registro.semaforo.cerrado %} (cerrado){% endif %}
+                                            </small>
+                                        {% else %}
+                                            <small class="d-block text-muted mt-1">Plazo: sin iniciar (falta aceptación formal)</small>
+                                        {% endif %}
+
+                                    {% elif registro.imagen.name in fotos_fallidas %}
+                                        {% if registro.motivo_descarte == 'DERIVACION_EXTERNA' %}
+                                            <span class="badge bg-warning text-dark">Derivación externa</span>
+                                            <small class="d-block text-warning-emphasis mt-1 fw-semibold">🚨 Organismo externo</small>
+                                        {% elif registro.motivo_descarte == 'MODERACION' %}
+                                            <span class="badge bg-dark">Rechazado por moderación</span>
+                                            <small class="d-block text-dark mt-1 fw-semibold">🛑 Contenido inapropiado</small>
+                                        {% elif registro.motivo_descarte == 'FUERA_COMPETENCIA' %}
+                                            <span class="badge bg-secondary">Fuera de competencia</span>
+                                            <small class="d-block text-muted mt-1 fw-semibold">🏛️ No es tema municipal</small>
+                                        {% else %}
+                                            <span class="badge bg-danger">Desestimado / Inválido</span>
+                                            <small class="d-block text-danger mt-1 fw-semibold">⚠️ Sin daño detectado</small>
+                                        {% endif %}
+
+                                    {% else %}
+                                        <span class="badge bg-secondary">Sin Analizar</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if registro.estado_analisis == 'EN_COLA' or registro.estado_analisis == 'PROCESANDO' %}
+                                        <a href="{% url 'detalle_ubicacion' pk=registro.pk %}" class="btn btn-outline-info btn-sm fw-semibold text-dark">
+                                            ⏳ Ver / Manual
+                                        </a>
+                                    {% elif registro.estado_analisis == 'PENDIENTE_ANALISIS' %}
+                                        <a href="{% url 'detalle_ubicacion' pk=registro.pk %}" class="btn btn-outline-warning btn-sm fw-semibold text-dark">
+                                            ⏳ Ver / Reintentar
+                                        </a>
+                                    {% elif registro.estado_analisis == 'ERROR' %}
+                                        <a href="{% url 'detalle_ubicacion' pk=registro.pk %}" class="btn btn-outline-danger btn-sm fw-semibold">
+                                            ⚠️ Ver / Reintentar
+                                        </a>
+                                    {% elif registro.analisis %}
+                                        <a href="{% url 'detalle_ubicacion' pk=registro.pk %}" class="btn btn-curico-outline btn-sm fw-semibold">
+                                            🔍 Ver Análisis
+                                        </a>
+                                    {% elif registro.imagen.name in fotos_fallidas %}
+                                        <a href="{% url 'detalle_ubicacion' pk=registro.pk %}" class="btn btn-outline-danger btn-sm fw-semibold">
+                                            ⚠️ Ver Descarte
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'detalle_ubicacion' pk=registro.pk %}" class="btn btn-curico btn-sm fw-semibold">
+                                            ✨ Analizar
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% if registro.lista_adhesiones %}
+                                <tr class="collapse" style="background-color: var(--curico-bg);" id="adhesiones-{{ registro.pk }}">
+                                    <td colspan="6" class="p-3">
+                                        <div class="small fw-semibold text-secondary mb-2">
+                                            📎 Reportes adheridos al expediente {{ registro.folio }} ({{ registro.n_adhesiones }})
+                                        </div>
+                                        <div class="list-group list-group-flush border rounded-3 bg-white overflow-hidden">
+                                            {% for hijo in registro.lista_adhesiones %}
+                                                <div class="list-group-item d-flex align-items-center justify-content-between gap-3 flex-wrap py-2">
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        {% if hijo.imagen %}
+                                                            <img src="{{ hijo.imagen.url }}" alt="Foto {{ hijo.folio }}" class="rounded border" style="width: 48px; height: 48px; object-fit: cover;">
+                                                        {% endif %}
+                                                        <div>
+                                                            <div class="fw-semibold small">
+                                                                {{ hijo.folio|default:hijo.id }}
+                                                                <span class="text-muted fw-normal font-monospace ms-1">({{ hijo.codigo_seguimiento }})</span>
+                                                                <span class="text-muted fw-normal ms-2">{{ hijo.fecha|date:"d/m/Y H:i" }}</span>
+                                                            </div>
+                                                            <div class="small text-secondary">
+                                                                {{ hijo.descripcion|default:"Sin descripción"|truncatechars:90 }}
+                                                                · GPS: {{ hijo.latitud|floatformat:4 }}, {{ hijo.longitud|floatformat:4 }}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <a href="{% url 'detalle_ubicacion' pk=hijo.pk %}" class="btn btn-curico-outline btn-sm">
+                                                        Ver detalle
+                                                    </a>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% elif hay_filtros %}
+        <div class="alert alert-secondary text-center py-4 rounded-3 shadow-sm" role="alert">
+            Ningún reporte coincide con los filtros seleccionados.
+            <a href="{% url 'lista_ubicaciones' %}" class="alert-link">Limpiar filtros</a>
+        </div>
+    {% else %}
+        <div class="curico-card text-center py-5 px-3">
+            <h2 class="h5 fw-bold">No hay registros guardados</h2>
+            <p class="text-muted mb-3">Aún no se ha subido ningún reporte georreferenciado en Curicó.</p>
+            <a href="{% url 'subir_ubicacion' %}" class="btn btn-curico btn-sm fw-semibold px-4">
+                Crear el primer reporte
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const hayPendientes = document.querySelector('.estado-pendiente');
+        if (!hayPendientes) return;
+
+        const programarRecarga = function () {
+            setTimeout(function () {
+                const activo = document.activeElement;
+                const editando = activo && ['INPUT', 'SELECT', 'TEXTAREA'].includes(activo.tagName);
+                if (editando) {
+                    programarRecarga();
+                    return;
+                }
+                window.location.reload();
+            }, 30000);
+        };
+        programarRecarga();
+    });
+</script>
+{% endblock %}

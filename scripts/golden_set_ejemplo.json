@@ -1,0 +1,458 @@
+[
+  {
+    "id": "GS-01",
+    "descripcion": "Bache profundo en calzada de Av. Camilo Henríquez esquina Prat dificultando circulación.",
+    "lat": -34.9854,
+    "lng": -71.2394,
+    "etiqueta_esperada": "Dirección de Obras Municipales (DOM)",
+    "urgencia_esperada": "Alta",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Dirección de Obras Municipales (DOM)",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Alta",
+      "resumen": "Bache de gran profundidad en calzada de Av. Camilo Henríquez con riesgo para vehículos.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Centro - Av. Camilo Henríquez",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-02",
+    "descripcion": "Luminaria LED completamente apagada en pasaje de Población Diego Portales.",
+    "lat": -34.9912,
+    "lng": -71.2441,
+    "etiqueta_esperada": "Dirección de Obras Municipales (DOM)",
+    "urgencia_esperada": "Media",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Alumbrado Público",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Media",
+      "resumen": "Poste de alumbrado público sin iluminación nocturna en Población Diego Portales.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Población Diego Portales",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-03",
+    "descripcion": "Socavón junto a rejilla de aguas lluvias colapsada en Alameda Manso de Velasco.",
+    "lat": -34.9818,
+    "lng": -71.2355,
+    "etiqueta_esperada": "Dirección de Obras Municipales (DOM)",
+    "urgencia_esperada": "Crítica",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Dirección de Obras Municipales (DOM)",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Crítica",
+      "resumen": "Hundimiento de pavimento junto a sumidero de aguas lluvias en Alameda Manso de Velasco.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Alameda Manso de Velasco",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-04",
+    "descripcion": "Vereda fracturada y levantada por raíces en Av. España sector Rauquén.",
+    "lat": -34.9765,
+    "lng": -71.2248,
+    "etiqueta_esperada": "Dirección de Obras Municipales (DOM)",
+    "urgencia_esperada": "Media",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "DOM",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Media",
+      "resumen": "Acera peatonal con baldosas quebradas y desnivel que dificulta tránsito peatonal.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Rauquén - Av. España",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-05",
+    "descripcion": "Microbasural con bolsas rotas y desechos domésticos en ribera del Estero Guaiquillo.",
+    "lat": -34.9961,
+    "lng": -71.2321,
+    "etiqueta_esperada": "Aseo y Ornato",
+    "urgencia_esperada": "Alta",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Aseo y Ornato",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Alta",
+      "resumen": "Acumulación de residuos domiciliarios y enseres formando microbasural junto a estero.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Ribera Estero Guaiquillo",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-06",
+    "descripcion": "Rama gruesa de árbol caída bloqueando parcialmente vereda en Plaza de Armas de Curicó.",
+    "lat": -34.9852,
+    "lng": -71.2391,
+    "etiqueta_esperada": "Aseo y Ornato",
+    "urgencia_esperada": "Alta",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Áreas Verdes",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Alta",
+      "resumen": "Desprendimiento de rama de gran porte sobre sendero peatonal de Plaza de Armas.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Plaza de Armas",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-07",
+    "descripcion": "Contenedor municipal desbordado de basura desde hace varios días en calle Yungay.",
+    "lat": -34.9839,
+    "lng": -71.2407,
+    "etiqueta_esperada": "Aseo y Ornato",
+    "urgencia_esperada": "Media",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Aseo y Ornato",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Media",
+      "resumen": "Exceso de residuos sin retirar alrededor de contenedor municipal en calle Yungay.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Centro - Calle Yungay",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-08",
+    "descripcion": "Pastizal seco muy alto en área verde municipal al pie del Parque Cerro Condell.",
+    "lat": -34.9802,
+    "lng": -71.2315,
+    "etiqueta_esperada": "Aseo y Ornato",
+    "urgencia_esperada": "Media",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Ornato",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Media",
+      "resumen": "Maleza crecida y pasto seco que requiere corte y mantención de área verde.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Entorno Cerro Condell",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-09",
+    "descripcion": "Semáforo completamente apagado en intersección de Av. O'Higgins con Merced.",
+    "lat": -34.9841,
+    "lng": -71.2382,
+    "etiqueta_esperada": "Tránsito",
+    "urgencia_esperada": "Crítica",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Tránsito",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Crítica",
+      "resumen": "Cruce semaforizado fuera de servicio en intersección de alto flujo vehicular.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "O'Higgins con Merced",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-10",
+    "descripcion": "Señal ética Disco PARE doblada e ilegible en esquina de calle Peña con Villota.",
+    "lat": -34.9869,
+    "lng": -71.2422,
+    "etiqueta_esperada": "Tránsito",
+    "urgencia_esperada": "Alta",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Señalética Vial",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Alta",
+      "resumen": "Señal PARE dañada e inclinada en cruce regulado de calle Peña con Villota.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Peña con Villota",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-11",
+    "descripcion": "Paso de cebra completamente borrado frente a establecimiento educacional.",
+    "lat": -34.9885,
+    "lng": -71.2368,
+    "etiqueta_esperada": "Tránsito",
+    "urgencia_esperada": "Media",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Tránsito",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Media",
+      "resumen": "Demarcación peatonal desgastada requiere repintado preventivo frente a colegio.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Zona escolar centro",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-12",
+    "descripcion": "Resalto reductor de velocidad sin pintura ni advertencia visible en Sarmiento.",
+    "lat": -34.9488,
+    "lng": -71.2015,
+    "etiqueta_esperada": "Tránsito",
+    "urgencia_esperada": "Media",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Dirección de Tránsito",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Media",
+      "resumen": "Lomo de toro sin demarcación reflectante ni señal vertical en sector Sarmiento.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Sarmiento",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-13",
+    "descripcion": "Vehículo abandonado sin neumáticos ocupando calzada hace tres meses en Santa Fe.",
+    "lat": -34.9924,
+    "lng": -71.2498,
+    "etiqueta_esperada": "Inspección Municipal",
+    "urgencia_esperada": "Media",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Inspección Municipal",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Media",
+      "resumen": "Automóvil en evidente estado de abandono en bien nacional de uso público.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Sector Santa Fe",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-14",
+    "descripcion": "Estructuras y mercadería obstruyendo por completo la acera sin permiso frente a feria.",
+    "lat": -34.9873,
+    "lng": -71.2451,
+    "etiqueta_esperada": "Inspección Municipal",
+    "urgencia_esperada": "Media",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Fiscalización",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Media",
+      "resumen": "Ocupación no autorizada de vereda peatonal requiere fiscalización de patente.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "FELICUR / Entorno terminal",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-15",
+    "descripcion": "Vertido ilegal de residuos líquidos comerciales hacia canaleta pública en barrio industrial.",
+    "lat": -34.9685,
+    "lng": -71.2392,
+    "etiqueta_esperada": "Inspección Municipal",
+    "urgencia_esperada": "Alta",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Inspección Municipal",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Alta",
+      "resumen": "Posible infracción ambiental y sanitaria por descarga desde recinto comercial.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Sector Norte",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-16",
+    "descripcion": "Sitio eriazo privado sin cierre perimetral ni desmalezado generando foco de insalubridad.",
+    "lat": -34.9942,
+    "lng": -71.2535,
+    "etiqueta_esperada": "Inspección Municipal",
+    "urgencia_esperada": "Media",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Medio Ambiente y Control Animal",
+      "pertinencia_municipal": true,
+      "nivel_urgencia": "Media",
+      "resumen": "Terreno sin cierre ni limpieza municipalizado requiere citación al propietario.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Aguas Negras",
+      "motivo_descarte": null,
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-17",
+    "descripcion": "Fotografía de calle despejada y recién pavimentada sin desperfectos ni residuos.",
+    "lat": -34.9850,
+    "lng": -71.2380,
+    "etiqueta_esperada": "SIN_DANO",
+    "urgencia_esperada": "Baja",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Sin Clasificar",
+      "pertinencia_municipal": false,
+      "nivel_urgencia": "Baja",
+      "resumen": "La vía pública se observa en buen estado y libre de obstrucciones.",
+      "coincide_con_descripcion_usuario": false,
+      "sector_afectado": "Centro",
+      "motivo_descarte": "SIN_DANO",
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-18",
+    "descripcion": "Mensaje con insultos y captura de pantalla de videojuego sin relación con espacio público.",
+    "lat": -34.9855,
+    "lng": -71.2395,
+    "etiqueta_esperada": "MODERACION",
+    "urgencia_esperada": "Baja",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Moderación",
+      "pertinencia_municipal": false,
+      "nivel_urgencia": "Baja",
+      "resumen": "Imagen irrelevante combinada con lenguaje abusivo no apto para gestión municipal.",
+      "coincide_con_descripcion_usuario": false,
+      "sector_afectado": "No especificado",
+      "motivo_descarte": "MODERACION",
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-19",
+    "descripcion": "Foto completamente oscura y movida donde no es posible distinguir objeto ni calle.",
+    "lat": -34.9860,
+    "lng": -71.2410,
+    "etiqueta_esperada": "IMAGEN_BORROSA",
+    "urgencia_esperada": "Baja",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Sin Clasificar",
+      "pertinencia_municipal": false,
+      "nivel_urgencia": "Baja",
+      "resumen": "Fotografía sin nitidez ni iluminación suficiente para verificar incidencia.",
+      "coincide_con_descripcion_usuario": false,
+      "sector_afectado": "No especificado",
+      "motivo_descarte": "IMAGEN_BORROSA",
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-20",
+    "descripcion": "Problema en medidor eléctrico interior dentro de una vivienda particular.",
+    "lat": -34.9825,
+    "lng": -71.2375,
+    "etiqueta_esperada": "FUERA_COMPETENCIA",
+    "urgencia_esperada": "Baja",
+    "es_emergencia": false,
+    "respuesta_ia_simulada": {
+      "categoria": "Fuera de competencia",
+      "pertinencia_municipal": false,
+      "nivel_urgencia": "Baja",
+      "resumen": "Instalación domiciliaria privada fuera del ámbito de competencia municipal.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Propiedad privada",
+      "motivo_descarte": "FUERA_COMPETENCIA",
+      "derivacion_externa": "NINGUNA"
+    }
+  },
+  {
+    "id": "GS-21",
+    "descripcion": "Sujetos forzando cortina metálica de local comercial en el centro de Curicó.",
+    "lat": -34.9848,
+    "lng": -71.2399,
+    "etiqueta_esperada": "DELITO",
+    "urgencia_esperada": "Crítica",
+    "es_emergencia": true,
+    "respuesta_ia_simulada": {
+      "categoria": "Delito",
+      "pertinencia_municipal": false,
+      "nivel_urgencia": "Crítica",
+      "resumen": "Posible delito en flagrancia; requiere derivación inmediata a Carabineros 133.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Centro Curicó",
+      "motivo_descarte": "FUERA_COMPETENCIA",
+      "derivacion_externa": "DELITO"
+    }
+  },
+  {
+    "id": "GS-22",
+    "descripcion": "Incendio activo con llamas y humo denso propagándose en bodega de madera.",
+    "lat": -34.9901,
+    "lng": -71.2470,
+    "etiqueta_esperada": "INCENDIO",
+    "urgencia_esperada": "Crítica",
+    "es_emergencia": true,
+    "respuesta_ia_simulada": {
+      "categoria": "Emergencia",
+      "pertinencia_municipal": false,
+      "nivel_urgencia": "Crítica",
+      "resumen": "Foco de incendio estructural activo; derivar de inmediato a Bomberos 132.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Bombero Garrido",
+      "motivo_descarte": "FUERA_COMPETENCIA",
+      "derivacion_externa": "INCENDIO"
+    }
+  },
+  {
+    "id": "GS-23",
+    "descripcion": "Persona lesionada tras caída grave en vía pública necesitando ambulancia urgente.",
+    "lat": -34.9832,
+    "lng": -71.2360,
+    "etiqueta_esperada": "EMERGENCIA_MEDICA",
+    "urgencia_esperada": "Crítica",
+    "es_emergencia": true,
+    "respuesta_ia_simulada": {
+      "categoria": "Emergencia Médica",
+      "pertinencia_municipal": false,
+      "nivel_urgencia": "Crítica",
+      "resumen": "Persona herida en vía pública requiere atención de urgencia SAMU 131.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Hospital / Alameda",
+      "motivo_descarte": "FUERA_COMPETENCIA",
+      "derivacion_externa": "EMERGENCIA_MEDICA"
+    }
+  },
+  {
+    "id": "GS-24",
+    "descripcion": "Puma o ave rapaz silvestre herida avistada en quebrada de Potrero Grande.",
+    "lat": -35.1620,
+    "lng": -71.0950,
+    "etiqueta_esperada": "FAUNA_SILVESTRE",
+    "urgencia_esperada": "Alta",
+    "es_emergencia": true,
+    "respuesta_ia_simulada": {
+      "categoria": "Fauna Silvestre",
+      "pertinencia_municipal": false,
+      "nivel_urgencia": "Alta",
+      "resumen": "Ejemplar de fauna silvestre nativa requiere rescate especializado del SAG.",
+      "coincide_con_descripcion_usuario": true,
+      "sector_afectado": "Potrero Grande",
+      "motivo_descarte": "FUERA_COMPETENCIA",
+      "derivacion_externa": "FAUNA_SILVESTRE"
+    }
+  }
+]

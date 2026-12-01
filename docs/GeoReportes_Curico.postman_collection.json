@@ -1,0 +1,399 @@
+{
+  "info": {
+    "name": "GeoReportes Curicó — API y Trazabilidad",
+    "_postman_id": "a7b4c8d1-5e2f-4c9a-9c31-curico202601",
+    "description": "Colección de pruebas funcionales y de latencia (SLA < 2000 ms) para GeoReportes Curicó (Sección 12.1.c del informe).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "codigoSeguimiento", "value": "CUR-2026-0001" },
+    { "key": "reporteId", "value": "1" },
+    { "key": "comprobanteHash", "value": "reemplazar-hash-comprobante" },
+    { "key": "username", "value": "funcionario" },
+    { "key": "password", "value": "cambia-esta-clave" }
+  ],
+  "item": [
+    {
+      "name": "1. Público — Inicio e Ingesta",
+      "item": [
+        {
+          "name": "GET Portal Ciudadano",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Portal carga con HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "POST Crear Reporte Ciudadano (/api/reportes/)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ingesta retorna 201 Created o 400 validación controlada', function () {",
+                  "    pm.expect([201, 400]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });",
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.codigo_seguimiento) pm.collectionVariables.set('codigoSeguimiento', data.codigo_seguimiento);",
+                  "    if (data.id) pm.collectionVariables.set('reporteId', String(data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "descripcion_usuario",
+                  "value": "Bache profundo en Av. Camilo Henríquez esquina Prat, Curicó.",
+                  "type": "text"
+                },
+                { "key": "latitud", "value": "-34.9854", "type": "text" },
+                { "key": "longitud", "value": "-71.2394", "type": "text" },
+                { "key": "correo_ciudadano", "value": "vecino@curico.local", "type": "text" },
+                { "key": "imagen", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/reportes/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reportes", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Seguimiento Ciudadano (/api/seguimiento/<codigo>/)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 si existe el folio o 404 controlado', function () {",
+                  "    pm.expect([200, 404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Sin exposición de correo ciudadano en seguimiento público', function () {",
+                  "    if (pm.response.code === 200) {",
+                  "        const json = pm.response.json();",
+                  "        pm.expect(json).to.not.have.property('correo_ciudadano');",
+                  "        if (json.comprobante_hash) pm.collectionVariables.set('comprobanteHash', json.comprobante_hash);",
+                  "    }",
+                  "});",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/seguimiento/{{codigoSeguimiento}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "seguimiento", "{{codigoSeguimiento}}", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Comprobante Ciudadano",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 o 404 controlado', function () { pm.expect([200, 404]).to.include(pm.response.code); });",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/comprobante/{{codigoSeguimiento}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["comprobante", "{{codigoSeguimiento}}", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Verificar Integridad Comprobante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 o 404 controlado', function () { pm.expect([200, 404]).to.include(pm.response.code); });",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/verificar/{{comprobanteHash}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["verificar", "{{comprobanteHash}}", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Autenticación y Perfil RBAC",
+      "item": [
+        {
+          "name": "GET Formulario Login (obtener csrftoken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login page disponible', function () { pm.response.to.have.status(200); });",
+                  "const csrf = pm.cookies.get('csrftoken');",
+                  "if (csrf) pm.collectionVariables.set('csrftoken', csrf);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login/",
+              "host": ["{{baseUrl}}"],
+              "path": ["login", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Iniciar Sesión Municipal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 o 302 tras autenticación', function () { pm.expect([200, 302]).to.include(pm.response.code); });",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-CSRFToken", "value": "{{csrftoken}}" },
+              { "key": "Referer", "value": "{{baseUrl}}/login/" }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "username", "value": "{{username}}", "type": "text" },
+                { "key": "password", "value": "{{password}}", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login/",
+              "host": ["{{baseUrl}}"],
+              "path": ["login", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Perfil RBAC (/api/auth/me/)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Autenticado retorna 200; anónimo retorna 403', function () { pm.expect([200, 403]).to.include(pm.response.code); });",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Panel Interno Municipal (Staff / Admin)",
+      "item": [
+        {
+          "name": "GET Listado de Reportes (/api/reportes/)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Staff retorna 200 o sin sesión retorna 403', function () { pm.expect([200, 403]).to.include(pm.response.code); });",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reportes/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reportes", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Detalle de Reporte (/api/reportes/<id>/)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Staff retorna 200/404 o sin sesión retorna 403', function () { pm.expect([200, 403, 404]).to.include(pm.response.code); });",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reportes/{{reporteId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reportes", "{{reporteId}}", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Catálogo de Direcciones (/api/departamentos/)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Staff retorna 200 o sin sesión retorna 403', function () { pm.expect([200, 403]).to.include(pm.response.code); });",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/departamentos/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "departamentos", ""]
+            }
+          }
+        },
+        {
+          "name": "POST Crear Dirección (Solo Admin — /api/departamentos/)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin retorna 201/400 o rol inferior retorna 403', function () { pm.expect([201, 400, 403]).to.include(pm.response.code); });",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRFToken", "value": "{{csrftoken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Unidad Prueba\",\n  \"descripcion\": \"Validación RBAC\",\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/departamentos/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "departamentos", ""]
+            }
+          }
+        },
+        {
+          "name": "GET KPIs Operativos (/api/kpis/)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Staff retorna 200 o sin sesión retorna 403', function () { pm.expect([200, 403]).to.include(pm.response.code); });",
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.test('Contiene los 4 KPIs del informe', function () {",
+                  "        pm.expect(data).to.include.keys('tdr', 'icpl', 'p_ia', 't_clasificacion_seg');",
+                  "    });",
+                  "}",
+                  "pm.test('Latencia menor a 2000 ms', function () { pm.expect(pm.response.responseTime).to.be.below(2000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/kpis/",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "kpis", ""]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

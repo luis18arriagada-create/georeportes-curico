@@ -1,0 +1,116 @@
+{% extends 'reportes/base.html' %}
+
+{% block title %}Mapa de calor - GeoReportes Curicó{% endblock %}
+
+{% block extra_head %}
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block navbar %}
+    {% include 'reportes/_nav_panel.html' with activo='mapa' %}
+{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-3">
+        <div>
+            <h1 class="h4 text-dark mb-0 fw-bold">🗺️ Mapa de calor comunal · Curicó</h1>
+            <small class="text-muted">Concentración territorial de incidencias y límite comunal de geofencing (ERS-RN-02)</small>
+        </div>
+        <form method="get" class="d-flex gap-2">
+            <select name="departamento" class="form-select form-select-sm" aria-label="Departamento">
+                <option value="">Todas las direcciones</option>
+                {% for d in departamentos %}
+                    <option value="{{ d.pk }}"{% if departamento_id == d.pk|stringformat:"s" %} selected{% endif %}>{{ d.nombre }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-curico btn-sm px-3 fw-semibold">Filtrar</button>
+        </form>
+    </div>
+
+    <!-- Leyenda y resumen -->
+    <div class="curico-card p-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2 small">
+        <div>
+            <strong>{{ total_expedientes }}</strong> expediente{{ total_expedientes|pluralize }}
+            {% if total_adhesiones %}y <strong>{{ total_adhesiones }}</strong> reporte{{ total_adhesiones|pluralize }} duplicado{{ total_adhesiones|pluralize }} agrupado{{ total_adhesiones|pluralize }}{% endif %}.
+            <span class="text-muted">Haz clic en cualquier punto para abrir el expediente.</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="badge rounded-pill" style="background-color: #dc3545;">Crítica</span>
+            <span class="badge rounded-pill" style="background-color: #fd7e14;">Alta</span>
+            <span class="badge rounded-pill text-dark" style="background-color: #0dcaf0;">Media</span>
+            <span class="badge rounded-pill" style="background-color: #6c757d;">Baja</span>
+            <span class="text-muted">--- Límite Curicó</span>
+        </div>
+    </div>
+
+    <div class="curico-card overflow-hidden mb-3">
+        <div id="mapa" style="height: 580px;"></div>
+    </div>
+
+    {% if not puntos %}
+        <div class="alert alert-info shadow-sm rounded-3" role="alert">
+            Todavía no hay reportes clasificados para mostrar en el mapa.
+        </div>
+    {% endif %}
+</div>
+
+{{ puntos|json_script:"datos-puntos" }}
+{{ poligono|json_script:"datos-poligono" }}
+{{ caja|json_script:"datos-caja" }}
+{{ centro|json_script:"datos-centro" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const puntos = JSON.parse(document.getElementById('datos-puntos').textContent);
+        const poligono = JSON.parse(document.getElementById('datos-poligono').textContent);
+        const caja = JSON.parse(document.getElementById('datos-caja').textContent);
+        const centro = JSON.parse(document.getElementById('datos-centro').textContent);
+
+        const mapa = L.map('mapa').setView([centro.lat, centro.lng], 13);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            referrerPolicy: 'strict-origin-when-cross-origin',
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(mapa);
+
+        if (poligono && poligono.length >= 3) {
+            L.polygon(poligono, { color: '#7A1C32', weight: 2.5, fillOpacity: 0.05, dashArray: '6 5' }).addTo(mapa);
+        } else {
+            L.rectangle([[caja.lat_min, caja.lon_min], [caja.lat_max, caja.lon_max]],
+                { color: '#6c757d', weight: 1, fill: false, dashArray: '5 5' }).addTo(mapa);
+        }
+
+        if (puntos.length === 0) { return; }
+
+        L.heatLayer(puntos.map(p => [p.lat, p.lng, p.peso]),
+            { radius: 28, blur: 22, maxZoom: 16 }).addTo(mapa);
+
+        const colores = { 'Crítica': '#dc3545', 'Alta': '#fd7e14', 'Media': '#0dcaf0', 'Baja': '#6c757d' };
+        puntos.filter(p => p.marcador).forEach(function (p) {
+            const popup = document.createElement('div');
+            const enlace = document.createElement('a');
+            enlace.href = p.url;
+            enlace.textContent = p.folio;
+            enlace.className = 'fw-bold';
+            popup.appendChild(enlace);
+            popup.appendChild(document.createElement('br'));
+            popup.appendChild(document.createTextNode('Prioridad: ' + p.prioridad));
+            popup.appendChild(document.createElement('br'));
+            popup.appendChild(document.createTextNode('Estado: ' + p.estado));
+
+            L.circleMarker([p.lat, p.lng], {
+                radius: 6, color: '#212529', weight: 1,
+                fillColor: colores[p.prioridad] || '#6c757d', fillOpacity: 0.95
+            }).addTo(mapa).bindPopup(popup);
+        });
+
+        mapa.fitBounds(puntos.map(p => [p.lat, p.lng]), { maxZoom: 16, padding: [30, 30] });
+    });
+</script>
+{% endblock %}

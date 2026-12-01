@@ -1,0 +1,20 @@
+# Dependencias fijadas para reproducibilidad local y nube (Sección 13.3.a)
+Django==6.1
+djangorestframework==3.18.3
+celery==5.6.3
+SQLAlchemy==2.1.1
+redis>=6.1.0,<8
+python-decouple==3.8
+google-genai==2.18.1
+pillow==12.3.0
+pydantic==2.13.4
+reportlab==5.1.0
+opencv-python-headless==4.14.0.94
+numpy==2.5.5
+coverage==7.17.5
+
+# Despliegue en nube (PostgreSQL, servidor WSGI y almacenamiento S3 / R2)
+gunicorn>=23.0,<24
+psycopg[binary]>=3.2,<4
+django-storages[s3]>=1.14,<2
+boto3>=1.35,<2
