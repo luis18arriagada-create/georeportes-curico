@@ -11,6 +11,7 @@ from decimal import Decimal
 from io import BytesIO
 import json
 import math
+from pathlib import Path
 import shutil
 import tempfile
 from unittest.mock import patch
@@ -1405,6 +1406,32 @@ class RBACRolesYApiTests(TestCase):
             self.assertEqual(resp.status_code, 200, nombre)
             self.assertContains(resp, 'curico.css')
             self.assertContains(resp, 'Curicó')
+
+    def test_modo_oscuro_y_camara_pantalla_completa(self):
+        for nombre in ('inicio', 'subir_ubicacion', 'seguimiento', 'login'):
+            resp = self.client.get(reverse(nombre))
+            self.assertEqual(resp.status_code, 200, nombre)
+            self.assertContains(resp, 'data-theme-toggle')
+            self.assertContains(resp, 'curico-theme')
+            self.assertContains(resp, 'data-bs-theme')
+
+        resp_subir = self.client.get(reverse('subir_ubicacion'))
+        self.assertContains(resp_subir, 'curico-camera-overlay')
+        self.assertContains(resp_subir, 'btn-cambiar-camara')
+        self.assertContains(resp_subir, 'btn-capturar-foto')
+        self.assertContains(resp_subir, 'btn-cerrar-camara')
+
+        self.client.force_login(self.staff)
+        for nombre in ('lista_ubicaciones', 'mapa_calor', 'tabla_departamentos'):
+            resp = self.client.get(reverse(nombre))
+            self.assertEqual(resp.status_code, 200, nombre)
+            self.assertContains(resp, 'data-theme-toggle')
+            self.assertContains(resp, 'curico-theme')
+
+        css_path = Path(settings.BASE_DIR) / 'reportes' / 'static' / 'reportes' / 'css' / 'curico.css'
+        css_texto = css_path.read_text(encoding='utf-8')
+        self.assertIn('[data-bs-theme="dark"]', css_texto)
+        self.assertIn('.curico-camera-overlay', css_texto)
 
     def test_panel_muestra_adhesiones_y_desvincular_separa_expediente(self):
         dom = Departamento.objects.get(nombre='Dirección de Obras Municipales (DOM)')

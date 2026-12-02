@@ -32,7 +32,11 @@ Parámetro opcional: activo = inicio | subir | seguimiento
                     <i class="bi bi-search me-1"></i> Consultar seguimiento
                 </a>
             </div>
-            <div class="mt-2 mt-md-0 pt-2 pt-md-0 border-top border-md-0">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-2 mt-md-0 pt-2 pt-md-0 border-top border-md-0">
+                <button type="button" class="btn btn-sm btn-outline-secondary curico-theme-btn" data-theme-toggle aria-label="Cambiar modo oscuro o claro" aria-pressed="false">
+                    <i class="bi bi-moon-stars-fill" data-theme-icon aria-hidden="true"></i>
+                    <span class="ms-1" data-theme-label>Modo oscuro</span>
+                </button>
                 <a href="{% url 'login' %}" class="btn btn-sm btn-link text-secondary text-decoration-none px-0 px-md-2">
                     <i class="bi bi-shield-lock me-1"></i>Acceso funcionarios
                 </a>

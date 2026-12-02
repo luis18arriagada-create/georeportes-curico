@@ -97,17 +97,6 @@
                     </div>
                     {{ form.imagen }}
                     <div id="camara-estado" class="form-text text-secondary mt-2 d-none"></div>
-                    <div id="contenedor-camara" class="mt-3 p-2 border rounded-3 bg-dark d-none">
-                        <video id="video-camara" class="w-100 rounded mb-2" style="max-height: 280px; object-fit: cover;" autoplay playsinline muted></video>
-                        <div class="d-flex gap-2">
-                            <button type="button" id="btn-capturar-foto" class="btn btn-success btn-touch flex-fill fw-semibold">
-                                📸 Capturar foto
-                            </button>
-                            <button type="button" id="btn-cerrar-camara" class="btn btn-light btn-touch px-3">
-                                Cancelar
-                            </button>
-                        </div>
-                    </div>
                     <img id="preview-imagen" alt="Vista previa de la fotografía" class="img-fluid rounded-3 border mt-3 d-none" style="max-height: 240px;">
                     {% for error in form.imagen.errors %}
                         <div class="text-danger small mt-2 fw-semibold">{{ error }}</div>
@@ -180,6 +169,34 @@
                     </a>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
+
+<!-- Overlay cámara a pantalla completa -->
+<div id="contenedor-camara" class="curico-camera-overlay d-none" role="dialog" aria-modal="true" aria-label="Cámara a pantalla completa">
+    <div class="curico-camera-topbar">
+        <span class="fw-semibold small">📷 Cámara · Curicó</span>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" id="btn-cambiar-camara" class="btn btn-sm btn-outline-light">
+                🔄 Cambiar
+            </button>
+            <button type="button" id="btn-cerrar-camara" class="btn btn-sm btn-outline-light" data-cerrar-camara>
+                ✕ Cerrar
+            </button>
+        </div>
+    </div>
+    <video id="video-camara" class="curico-camera-video" autoplay playsinline muted></video>
+    <div class="curico-camera-controls">
+        <div class="small text-white-50 text-center">Enfoca el problema y presiona el obturador para capturar</div>
+        <div class="d-flex align-items-center justify-content-between w-100" style="max-width: 360px;">
+            <button type="button" class="btn btn-outline-light btn-sm px-3" data-cerrar-camara>
+                Cancelar
+            </button>
+            <button type="button" id="btn-capturar-foto" class="curico-shutter-btn" aria-label="Capturar foto">
+                <span class="curico-shutter-inner"></span>
+            </button>
+            <span style="width: 78px;" aria-hidden="true"></span>
         </div>
     </div>
 </div>
@@ -409,10 +426,11 @@
             iniciarGPS();
         }
 
-        // ── Captura en tiempo real con cámara (WebRTC getUserMedia) ──
+        // ── Captura en tiempo real con cámara a pantalla completa (WebRTC getUserMedia) ──
         const btnAbrirCamara = document.getElementById("btn-abrir-camara");
         const btnCapturarFoto = document.getElementById("btn-capturar-foto");
-        const btnCerrarCamara = document.getElementById("btn-cerrar-camara");
+        const btnCambiarCamara = document.getElementById("btn-cambiar-camara");
+        const botonesCerrarCamara = document.querySelectorAll("[data-cerrar-camara], #btn-cerrar-camara");
         const contenedorCamara = document.getElementById("contenedor-camara");
         const videoCamara = document.getElementById("video-camara");
         const camaraEstado = document.getElementById("camara-estado");
@@ -420,6 +438,7 @@
 
         let mediaStream = null;
         let previewUrl = null;
+        let modoCamara = "environment";
 
         function mostrarEstadoCamara(mensaje, esError) {
             if (!mensaje) {
@@ -446,13 +465,44 @@
             actualizarStepper();
         }
 
-        function detenerCamara() {
+        function detenerTracksCamara() {
             if (mediaStream) {
                 mediaStream.getTracks().forEach(function (track) { track.stop(); });
                 mediaStream = null;
             }
             videoCamara.srcObject = null;
+        }
+
+        function detenerCamara() {
+            detenerTracksCamara();
+            document.body.classList.remove("curico-camera-open");
             contenedorCamara.classList.add("d-none");
+            if (document.fullscreenElement === contenedorCamara && document.exitFullscreen) {
+                document.exitFullscreen().catch(function () {});
+            }
+        }
+
+        async function iniciarStreamCamara(modo) {
+            detenerTracksCamara();
+            const restricciones = {
+                video: {
+                    facingMode: { ideal: modo },
+                    width: { ideal: 1920 },
+                    height: { ideal: 1080 }
+                },
+                audio: false
+            };
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia(restricciones);
+            } catch (err) {
+                mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            }
+            videoCamara.srcObject = mediaStream;
+            contenedorCamara.classList.remove("d-none");
+            document.body.classList.add("curico-camera-open");
+            if (window.innerWidth <= 992 && contenedorCamara.requestFullscreen) {
+                contenedorCamara.requestFullscreen().catch(function () {});
+            }
         }
 
         if (inputImagen) {
@@ -473,16 +523,11 @@
                 );
                 return;
             }
-            detenerCamara();
             mostrarEstadoCamara("", false);
             try {
-                mediaStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: "environment" } },
-                    audio: false
-                });
-                videoCamara.srcObject = mediaStream;
-                contenedorCamara.classList.remove("d-none");
+                await iniciarStreamCamara(modoCamara);
             } catch (err) {
+                detenerCamara();
                 console.warn("No se pudo abrir la cámara:", err);
                 mostrarEstadoCamara(
                     "⚠️ No se pudo acceder a la cámara. Verifica los permisos del navegador o que no esté en uso.",
@@ -491,8 +536,27 @@
             }
         });
 
-        btnCerrarCamara.addEventListener("click", function () {
-            detenerCamara();
+        if (btnCambiarCamara) {
+            btnCambiarCamara.addEventListener("click", async function () {
+                modoCamara = modoCamara === "environment" ? "user" : "environment";
+                try {
+                    await iniciarStreamCamara(modoCamara);
+                } catch (err) {
+                    console.warn("No se pudo cambiar la cámara:", err);
+                }
+            });
+        }
+
+        botonesCerrarCamara.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                detenerCamara();
+            });
+        });
+
+        document.addEventListener("keydown", function (ev) {
+            if (ev.key === "Escape" && !contenedorCamara.classList.contains("d-none")) {
+                detenerCamara();
+            }
         });
 
         btnCapturarFoto.addEventListener("click", function () {

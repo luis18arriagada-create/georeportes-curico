@@ -380,3 +380,215 @@ a:hover {
         font-size: 0.76rem;
     }
 }
+
+/* ── Cámara a pantalla completa (móvil / escritorio) ── */
+body.curico-camera-open {
+    overflow: hidden;
+    touch-action: none;
+}
+
+.curico-camera-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 2050;
+    background-color: #000000;
+    display: flex;
+    flex-direction: column;
+}
+
+.curico-camera-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background-color: #000000;
+}
+
+.curico-camera-topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 1.25rem;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: #FFFFFF;
+}
+
+.curico-camera-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    padding: 1.5rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    color: #FFFFFF;
+}
+
+.curico-shutter-btn {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 4px solid #FFFFFF;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+}
+
+.curico-shutter-btn:active {
+    transform: scale(0.92);
+}
+
+.curico-shutter-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #FFFFFF;
+    display: block;
+}
+
+/* ── Modo oscuro institucional ── */
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+    --curico-vino: #B83B58;
+    --curico-vino-dark: #8E253F;
+    --curico-vino-soft: rgba(184, 59, 88, 0.18);
+    --curico-valle: #3FB96B;
+    --curico-valle-soft: rgba(63, 185, 107, 0.16);
+    --curico-oro: #E0A64B;
+    --curico-oro-soft: rgba(224, 166, 75, 0.16);
+    --curico-bg: #111317;
+    --curico-card: #1A1D24;
+    --curico-border: #2C313D;
+    --curico-ink: #EEF1F5;
+    --curico-muted: #9BA4B5;
+    --curico-panel-nav: #160D10;
+    --curico-shadow: 0 8px 26px rgba(0, 0, 0, 0.42);
+    --curico-shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.56);
+    --bs-primary: #B83B58;
+    --bs-primary-rgb: 184, 59, 88;
+}
+
+[data-bs-theme="dark"] a:not(.btn):not(.navbar-brand):not(.curico-kpi-link) {
+    color: #F28BA2;
+}
+
+[data-bs-theme="dark"] a:not(.btn):not(.navbar-brand):not(.curico-kpi-link):hover {
+    color: #FFB3C4;
+}
+
+[data-bs-theme="dark"] .bg-white {
+    background-color: var(--curico-card) !important;
+}
+
+[data-bs-theme="dark"] .bg-light {
+    background-color: #222631 !important;
+}
+
+[data-bs-theme="dark"] .text-dark {
+    color: var(--curico-ink) !important;
+}
+
+[data-bs-theme="dark"] .bg-warning.text-dark,
+[data-bs-theme="dark"] .bg-info.text-dark,
+[data-bs-theme="dark"] .btn-warning.text-dark,
+[data-bs-theme="dark"] .btn-light,
+[data-bs-theme="dark"] .badge[style*="--curico-oro"]:not([style*="--curico-oro-soft"]) {
+    color: #1A1610 !important;
+}
+
+[data-bs-theme="dark"] .curico-navbar-panel .badge[style*="--curico-oro-soft"] {
+    color: var(--curico-oro) !important;
+    border: 1px solid rgba(224, 166, 75, 0.35);
+}
+
+[data-bs-theme="dark"] .btn-outline-warning.text-dark,
+[data-bs-theme="dark"] .btn-outline-info.text-dark {
+    color: var(--curico-ink) !important;
+}
+
+[data-bs-theme="dark"] .btn-outline-warning.text-dark:hover,
+[data-bs-theme="dark"] .btn-outline-info.text-dark:hover {
+    color: #1A1610 !important;
+}
+
+[data-bs-theme="dark"] .text-bg-light {
+    background-color: #262B36 !important;
+    color: var(--curico-ink) !important;
+}
+
+[data-bs-theme="dark"] .alert-light {
+    background-color: #222631 !important;
+    color: var(--curico-ink) !important;
+    border-color: var(--curico-border) !important;
+}
+
+[data-bs-theme="dark"] .border,
+[data-bs-theme="dark"] .border-top,
+[data-bs-theme="dark"] .border-bottom {
+    border-color: var(--curico-border) !important;
+}
+
+[data-bs-theme="dark"] [style*="#FFF7F7"] {
+    background-color: rgba(220, 53, 69, 0.12) !important;
+    border-color: rgba(220, 53, 69, 0.35) !important;
+}
+
+[data-bs-theme="dark"] .curico-navbar-citizen .navbar-toggler-icon {
+    filter: invert(1) grayscale(100%) brightness(1.8);
+}
+
+[data-bs-theme="dark"] .curico-step.is-active,
+[data-bs-theme="dark"] .curico-chip:hover,
+[data-bs-theme="dark"] .curico-chip.is-selected {
+    color: #FFD6DF;
+}
+
+[data-bs-theme="dark"] .curico-table {
+    --bs-table-bg: var(--curico-card);
+    --bs-table-hover-bg: #232834;
+    --bs-table-color: var(--curico-ink);
+}
+
+[data-bs-theme="dark"] .curico-timeline-dot {
+    border-color: var(--curico-card);
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+    background-color: #14171D;
+    color: var(--curico-ink);
+    border-color: var(--curico-border);
+}
+
+[data-bs-theme="dark"] .form-control:focus,
+[data-bs-theme="dark"] .form-select:focus {
+    background-color: #14171D;
+    color: var(--curico-ink);
+}
+
+[data-bs-theme="dark"] .leaflet-tile-pane {
+    filter: brightness(0.88) contrast(1.06);
+}
+
+[data-bs-theme="dark"] .leaflet-popup-content-wrapper,
+[data-bs-theme="dark"] .leaflet-popup-tip {
+    background-color: var(--curico-card);
+    color: var(--curico-ink);
+}

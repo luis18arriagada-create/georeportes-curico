@@ -35,6 +35,10 @@ Parámetro opcional: activo = panel | mapa | departamentos
             </div>
             <div class="d-flex flex-wrap gap-2 align-items-center mt-2 mt-lg-0">
                 <span class="badge rounded-pill text-dark" style="background-color: var(--curico-oro-soft);">Staff municipal</span>
+                <button type="button" class="btn btn-sm btn-outline-light curico-theme-btn" data-theme-toggle aria-label="Cambiar modo oscuro o claro" aria-pressed="false">
+                    <i class="bi bi-moon-stars-fill" data-theme-icon aria-hidden="true"></i>
+                    <span class="ms-1 d-none d-sm-inline" data-theme-label>Modo oscuro</span>
+                </button>
                 <a href="{% url 'inicio' %}" class="btn btn-sm btn-outline-light">
                     <i class="bi bi-eye me-1"></i>Vista ciudadano
                 </a>
