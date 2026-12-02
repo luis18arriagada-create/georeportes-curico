@@ -247,7 +247,7 @@ SITE_URL = config('SITE_URL', default='').rstrip('/')
 # Se lee desde .env. Si no está definida queda vacía y el análisis con
 # Gemini fallará (el reporte quedará en estado "Error al analizar").
 GEMINI_API_KEY = config('GEMINI_API_KEY', default='')
-GEMINI_MODEL = config('GEMINI_MODEL', default='gemini-2.5-flash')
+GEMINI_MODEL = config('GEMINI_MODEL', default='gemini-3.5-flash-lite')
 GEMINI_MAX_IMAGE_PX = config('GEMINI_MAX_IMAGE_PX', default=1024, cast=int)
 
 

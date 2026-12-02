@@ -263,7 +263,7 @@ def analizar_registro_con_gemini(ubicacion_instancia):
         imagen_pil.thumbnail((max_px, max_px), Image.Resampling.LANCZOS)
 
     prompt = construir_prompt_gemini(ubicacion_instancia)
-    modelo = getattr(settings, 'GEMINI_MODEL', 'gemini-2.5-flash')
+    modelo = getattr(settings, 'GEMINI_MODEL', 'gemini-3.5-flash-lite')
 
     # Llamada a la API de Gemini pidiendo salida JSON estructurada según
     # el esquema FichaInspeccionMunicipal, con los filtros de seguridad.

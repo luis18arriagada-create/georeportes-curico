@@ -171,7 +171,7 @@ Consulta [`.env.example`](.env.example) para ver todas las variables soportadas:
 | `CSRF_TRUSTED_ORIGINS` | Orígenes confiables HTTPS/túnel | `https://tu-dominio.cl` |
 | `SITE_URL` | URL pública base para enlaces en correos Celery | `https://tu-dominio.cl` |
 | `GEMINI_API_KEY` | Clave de Google AI Studio | `AIza...` |
-| `GEMINI_MODEL` | Modelo Gemini Vision configurable | `gemini-3.8-flash` |
+| `GEMINI_MODEL` | Modelo Gemini Vision configurable | `gemini-3.5-flash-lite` |
 | `GEMINI_MAX_IMAGE_PX` | Lado máximo enviado a IA para ahorrar ancho de banda | `1024` |
 | `GEOFENCING_ACTIVO` | Restringe envíos al área de Curicó | `True` (`False` si pruebas en otra ciudad) |
 | `EMAIL_BACKEND` | Backend de envío de correos | `console.EmailBackend` (local) / `smtp.EmailBackend` |
@@ -303,7 +303,7 @@ Configuración validada para cuentas **AWS Academy (`voclabs`, región `us-east-
    CSRF_COOKIE_SECURE=True
 
    GEMINI_API_KEY=<tu-gemini-api-key>
-   GEMINI_MODEL=gemini-3.8-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    GEMINI_MAX_IMAGE_PX=1024
    GEOFENCING_ACTIVO=True
 
