@@ -177,26 +177,23 @@
 <div id="contenedor-camara" class="curico-camera-overlay d-none" role="dialog" aria-modal="true" aria-label="Cámara a pantalla completa">
     <div class="curico-camera-topbar">
         <span class="fw-semibold small">📷 Cámara · Curicó</span>
-        <div class="d-flex align-items-center gap-2">
-            <button type="button" id="btn-cambiar-camara" class="btn btn-sm btn-outline-light">
-                🔄 Cambiar
-            </button>
-            <button type="button" id="btn-cerrar-camara" class="btn btn-sm btn-outline-light" data-cerrar-camara>
-                ✕ Cerrar
-            </button>
-        </div>
+        <span id="camara-lente-label" class="badge rounded-pill text-bg-dark border border-secondary">Cámara trasera</span>
     </div>
-    <video id="video-camara" class="curico-camera-video" autoplay playsinline muted></video>
+    <div class="curico-camera-stage">
+        <video id="video-camara" class="curico-camera-video" autoplay playsinline muted></video>
+    </div>
     <div class="curico-camera-controls">
-        <div class="small text-white-50 text-center">Enfoca el problema y presiona el obturador para capturar</div>
+        <div class="small text-white-50 text-center">Enfoca el problema y presiona el obturador</div>
         <div class="d-flex align-items-center justify-content-between w-100" style="max-width: 360px;">
-            <button type="button" class="btn btn-outline-light btn-sm px-3" data-cerrar-camara>
-                Cancelar
+            <button type="button" id="btn-cerrar-camara" class="curico-camera-action-btn" data-cerrar-camara>
+                ✕ Cerrar
             </button>
             <button type="button" id="btn-capturar-foto" class="curico-shutter-btn" aria-label="Capturar foto">
                 <span class="curico-shutter-inner"></span>
             </button>
-            <span style="width: 78px;" aria-hidden="true"></span>
+            <button type="button" id="btn-cambiar-camara" class="curico-camera-action-btn">
+                🔄 Girar
+            </button>
         </div>
     </div>
 </div>
@@ -434,6 +431,7 @@
         const contenedorCamara = document.getElementById("contenedor-camara");
         const videoCamara = document.getElementById("video-camara");
         const camaraEstado = document.getElementById("camara-estado");
+        const camaraLenteLabel = document.getElementById("camara-lente-label");
         const previewImagen = document.getElementById("preview-imagen");
 
         let mediaStream = null;
@@ -484,18 +482,32 @@
 
         async function iniciarStreamCamara(modo) {
             detenerTracksCamara();
-            const restricciones = {
-                video: {
-                    facingMode: { ideal: modo },
-                    width: { ideal: 1920 },
-                    height: { ideal: 1080 }
-                },
-                audio: false
-            };
-            try {
-                mediaStream = await navigator.mediaDevices.getUserMedia(restricciones);
-            } catch (err) {
-                mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            const intentos = [
+                { video: { facingMode: { ideal: modo }, aspectRatio: { ideal: 4 / 3 } }, audio: false },
+                { video: { facingMode: { ideal: modo } }, audio: false },
+                { video: true, audio: false }
+            ];
+            let ultimoError = null;
+            for (const restricciones of intentos) {
+                try {
+                    mediaStream = await navigator.mediaDevices.getUserMedia(restricciones);
+                    break;
+                } catch (err) {
+                    ultimoError = err;
+                }
+            }
+            if (!mediaStream) {
+                throw ultimoError || new Error("No se pudo iniciar la cámara.");
+            }
+            const videoTrack = mediaStream.getVideoTracks()[0];
+            if (videoTrack && typeof videoTrack.getCapabilities === "function" && typeof videoTrack.applyConstraints === "function") {
+                const caps = videoTrack.getCapabilities();
+                if (caps && caps.zoom && typeof caps.zoom.min === "number") {
+                    videoTrack.applyConstraints({ advanced: [{ zoom: caps.zoom.min }] }).catch(function () {});
+                }
+            }
+            if (camaraLenteLabel) {
+                camaraLenteLabel.textContent = modo === "user" ? "Cámara frontal" : "Cámara trasera";
             }
             videoCamara.srcObject = mediaStream;
             contenedorCamara.classList.remove("d-none");

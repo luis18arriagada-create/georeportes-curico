@@ -1411,12 +1411,17 @@ class RBACRolesYApiTests(TestCase):
         for nombre in ('inicio', 'subir_ubicacion', 'seguimiento', 'login'):
             resp = self.client.get(reverse(nombre))
             self.assertEqual(resp.status_code, 200, nombre)
-            self.assertContains(resp, 'data-theme-toggle')
-            self.assertContains(resp, 'curico-theme')
-            self.assertContains(resp, 'data-bs-theme')
+            html = resp.content.decode('utf-8')
+            self.assertIn('curico.css?v=', html)
+            self.assertIn('data-theme-toggle', html)
+            self.assertIn('curico-theme', html)
+            self.assertIn('data-bs-theme', html)
+            self.assertLess(html.index('data-theme-toggle'), html.index('navbar-collapse'))
 
         resp_subir = self.client.get(reverse('subir_ubicacion'))
         self.assertContains(resp_subir, 'curico-camera-overlay')
+        self.assertContains(resp_subir, 'curico-camera-stage')
+        self.assertContains(resp_subir, 'caps.zoom.min')
         self.assertContains(resp_subir, 'btn-cambiar-camara')
         self.assertContains(resp_subir, 'btn-capturar-foto')
         self.assertContains(resp_subir, 'btn-cerrar-camara')
@@ -1425,13 +1430,18 @@ class RBACRolesYApiTests(TestCase):
         for nombre in ('lista_ubicaciones', 'mapa_calor', 'tabla_departamentos'):
             resp = self.client.get(reverse(nombre))
             self.assertEqual(resp.status_code, 200, nombre)
-            self.assertContains(resp, 'data-theme-toggle')
-            self.assertContains(resp, 'curico-theme')
+            html = resp.content.decode('utf-8')
+            self.assertIn('curico.css?v=', html)
+            self.assertIn('data-theme-toggle', html)
+            self.assertIn('curico-theme', html)
+            self.assertLess(html.index('data-theme-toggle'), html.index('navbar-collapse'))
 
         css_path = Path(settings.BASE_DIR) / 'reportes' / 'static' / 'reportes' / 'css' / 'curico.css'
         css_texto = css_path.read_text(encoding='utf-8')
         self.assertIn('[data-bs-theme="dark"]', css_texto)
+        self.assertIn('html[data-bs-theme="dark"] body.curico-body', css_texto)
         self.assertIn('.curico-camera-overlay', css_texto)
+        self.assertIn('object-fit: contain', css_texto)
 
     def test_panel_muestra_adhesiones_y_desvincular_separa_expediente(self):
         dom = Departamento.objects.get(nombre='Dirección de Obras Municipales (DOM)')

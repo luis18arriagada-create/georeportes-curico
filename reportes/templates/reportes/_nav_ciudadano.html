@@ -17,11 +17,17 @@ Parámetro opcional: activo = inicio | subir | seguimiento
             </span>
         </a>
 
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navCiudadanoMenu" aria-controls="navCiudadanoMenu" aria-expanded="false" aria-label="Abrir menú">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <div class="d-flex align-items-center gap-2 ms-auto order-md-3">
+            <button type="button" class="btn btn-sm btn-outline-secondary curico-theme-btn" data-theme-toggle aria-label="Cambiar modo oscuro o claro" aria-pressed="false">
+                <i class="bi bi-moon-stars-fill" data-theme-icon aria-hidden="true"></i>
+                <span class="ms-1 d-none d-lg-inline" data-theme-label>Modo oscuro</span>
+            </button>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navCiudadanoMenu" aria-controls="navCiudadanoMenu" aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
 
-        <div class="collapse navbar-collapse mt-2 mt-md-0" id="navCiudadanoMenu">
+        <div class="collapse navbar-collapse mt-2 mt-md-0 order-md-2" id="navCiudadanoMenu">
             <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2 me-auto">
                 <a href="{% url 'subir_ubicacion' %}"
                    class="btn btn-sm {% if activo == 'subir' %}btn-curico fw-semibold{% else %}btn-curico-outline fw-semibold{% endif %} px-3">
@@ -32,11 +38,7 @@ Parámetro opcional: activo = inicio | subir | seguimiento
                     <i class="bi bi-search me-1"></i> Consultar seguimiento
                 </a>
             </div>
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-2 mt-md-0 pt-2 pt-md-0 border-top border-md-0">
-                <button type="button" class="btn btn-sm btn-outline-secondary curico-theme-btn" data-theme-toggle aria-label="Cambiar modo oscuro o claro" aria-pressed="false">
-                    <i class="bi bi-moon-stars-fill" data-theme-icon aria-hidden="true"></i>
-                    <span class="ms-1" data-theme-label>Modo oscuro</span>
-                </button>
+            <div class="mt-2 mt-md-0 pt-2 pt-md-0 border-top border-md-0">
                 <a href="{% url 'login' %}" class="btn btn-sm btn-link text-secondary text-decoration-none px-0 px-md-2">
                     <i class="bi bi-shield-lock me-1"></i>Acceso funcionarios
                 </a>

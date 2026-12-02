@@ -382,6 +382,15 @@ a:hover {
 }
 
 /* ── Cámara a pantalla completa (móvil / escritorio) ── */
+.curico-theme-btn {
+    min-width: 38px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+
 body.curico-camera-open {
     overflow: hidden;
     touch-action: none;
@@ -399,22 +408,11 @@ body.curico-camera-open {
     flex-direction: column;
 }
 
-.curico-camera-video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    background-color: #000000;
-}
-
 .curico-camera-topbar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 2;
-    padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 1.25rem;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0));
+    flex: 0 0 auto;
+    padding: calc(0.5rem + env(safe-area-inset-top)) 1rem 0.5rem;
+    background: #0B0B0D;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -422,18 +420,58 @@ body.curico-camera-open {
     color: #FFFFFF;
 }
 
+.curico-camera-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: #000000;
+}
+
+.curico-camera-video {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background-color: #000000;
+}
+
 .curico-camera-controls {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 2;
-    padding: 1.5rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+    flex: 0 0 auto;
+    padding: 0.9rem 1.25rem calc(1.15rem + env(safe-area-inset-bottom));
+    background: #0B0B0D;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.65rem;
+    color: #FFFFFF;
+}
+
+.curico-camera-action-btn {
+    min-width: 78px;
+    min-height: 48px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0 0.9rem;
+}
+
+.curico-camera-action-btn:hover,
+.curico-camera-action-btn:active {
+    background: rgba(255, 255, 255, 0.24);
     color: #FFFFFF;
 }
 
@@ -464,6 +502,7 @@ body.curico-camera-open {
 }
 
 /* ── Modo oscuro institucional ── */
+html[data-bs-theme="dark"],
 [data-bs-theme="dark"] {
     color-scheme: dark;
     --curico-vino: #B83B58;
@@ -473,7 +512,7 @@ body.curico-camera-open {
     --curico-valle-soft: rgba(63, 185, 107, 0.16);
     --curico-oro: #E0A64B;
     --curico-oro-soft: rgba(224, 166, 75, 0.16);
-    --curico-bg: #111317;
+    --curico-bg: #0F1115;
     --curico-card: #1A1D24;
     --curico-border: #2C313D;
     --curico-ink: #EEF1F5;
@@ -483,6 +522,35 @@ body.curico-camera-open {
     --curico-shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.56);
     --bs-primary: #B83B58;
     --bs-primary-rgb: 184, 59, 88;
+    --bs-body-bg: #0F1115;
+    --bs-body-color: #EEF1F5;
+    --bs-secondary-bg: #1A1D24;
+    --bs-tertiary-bg: #222631;
+    --bs-border-color: #2C313D;
+}
+
+html[data-bs-theme="dark"],
+html[data-bs-theme="dark"] body,
+html[data-bs-theme="dark"] body.curico-body,
+html[data-bs-theme="dark"] main.curico-main {
+    background-color: #0F1115 !important;
+    color: #EEF1F5 !important;
+}
+
+html[data-bs-theme="dark"] .curico-navbar-citizen,
+html[data-bs-theme="dark"] .curico-footer {
+    background-color: #161920 !important;
+}
+
+html[data-bs-theme="dark"] .curico-card,
+html[data-bs-theme="dark"] .curico-stat-box {
+    background-color: var(--curico-card) !important;
+    border-color: var(--curico-border) !important;
+}
+
+html[data-bs-theme="dark"] .badge[style*="--curico-oro-soft"] {
+    color: var(--curico-oro) !important;
+    border-color: rgba(224, 166, 75, 0.35) !important;
 }
 
 [data-bs-theme="dark"] a:not(.btn):not(.navbar-brand):not(.curico-kpi-link) {
