@@ -5,6 +5,8 @@ Autenticación por sesión segura de Django (`SessionAuthentication`) y permisos
 diferenciados para los roles `admin`, `staff` y `ciudadano`.
 """
 
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import validate_email
 from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -224,6 +226,28 @@ class SeguimientoPublicoAPIView(APIView):
         })
 
 
+def _serializar_departamento(departamento):
+    """Representación JSON uniforme para listados, detalle y altas/ediciones."""
+    return {
+        'id': departamento.pk,
+        'nombre': departamento.nombre,
+        'descripcion': departamento.descripcion,
+        'email_notificaciones': departamento.email_notificaciones,
+        'activo': departamento.activo,
+    }
+
+
+def _validar_email_opcional(valor):
+    """Normaliza y valida un correo opcional; retorna (email, mensaje_error)."""
+    email = str(valor or '').strip()
+    if email:
+        try:
+            validate_email(email)
+        except DjangoValidationError:
+            return '', 'El correo de notificaciones no tiene un formato válido.'
+    return email, None
+
+
 class DepartamentoAPIView(APIView):
     """
     GET  /api/departamentos/: listado para funcionarios (staff).
@@ -237,15 +261,7 @@ class DepartamentoAPIView(APIView):
 
     def get(self, request):
         departamentos = Departamento.objects.filter(activo=True).order_by('id')
-        return Response([
-            {
-                'id': d.pk,
-                'nombre': d.nombre,
-                'descripcion': d.descripcion,
-                'activo': d.activo,
-            }
-            for d in departamentos
-        ])
+        return Response([_serializar_departamento(d) for d in departamentos])
 
     def post(self, request):
         nombre = str(request.data.get('nombre') or '').strip()
@@ -259,20 +275,86 @@ class DepartamentoAPIView(APIView):
                 {'error': 'Ya existe un departamento con ese nombre.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        email, error_email = _validar_email_opcional(request.data.get('email_notificaciones'))
+        if error_email:
+            return Response({'error': error_email}, status=status.HTTP_400_BAD_REQUEST)
+
         departamento = Departamento.objects.create(
             nombre=nombre,
             descripcion=str(request.data.get('descripcion') or '').strip(),
+            email_notificaciones=email,
             activo=bool(request.data.get('activo', True)),
         )
-        return Response(
-            {
-                'id': departamento.pk,
-                'nombre': departamento.nombre,
-                'descripcion': departamento.descripcion,
-                'activo': departamento.activo,
-            },
-            status=status.HTTP_201_CREATED,
-        )
+        return Response(_serializar_departamento(departamento), status=status.HTTP_201_CREATED)
+
+
+class DepartamentoDetalleAPIView(APIView):
+    """
+    GET           /api/departamentos/<pk>/: detalle para funcionarios (staff).
+    PATCH/PUT/DEL /api/departamentos/<pk>/: edición o eliminación exclusiva para 'admin'.
+    """
+
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return [EsFuncionario()]
+        return [EsAdministrador()]
+
+    def get(self, request, pk):
+        departamento = get_object_or_404(Departamento, pk=pk)
+        return Response(_serializar_departamento(departamento))
+
+    def patch(self, request, pk):
+        return self._actualizar(request, pk)
+
+    def put(self, request, pk):
+        return self._actualizar(request, pk)
+
+    def _actualizar(self, request, pk):
+        departamento = get_object_or_404(Departamento, pk=pk)
+        campos = []
+
+        if 'nombre' in request.data:
+            nombre = str(request.data.get('nombre') or '').strip()
+            if not nombre:
+                return Response(
+                    {'error': 'El nombre del departamento es obligatorio.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if Departamento.objects.filter(nombre__iexact=nombre).exclude(pk=departamento.pk).exists():
+                return Response(
+                    {'error': 'Ya existe otro departamento con ese nombre.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            departamento.nombre = nombre
+            campos.append('nombre')
+
+        if 'descripcion' in request.data:
+            departamento.descripcion = str(request.data.get('descripcion') or '').strip()
+            campos.append('descripcion')
+
+        if 'email_notificaciones' in request.data:
+            email, error_email = _validar_email_opcional(request.data.get('email_notificaciones'))
+            if error_email:
+                return Response({'error': error_email}, status=status.HTTP_400_BAD_REQUEST)
+            departamento.email_notificaciones = email
+            campos.append('email_notificaciones')
+
+        if 'activo' in request.data:
+            valor_activo = request.data.get('activo')
+            if isinstance(valor_activo, str):
+                departamento.activo = valor_activo.strip().lower() in ('1', 'true', 'si', 'sí')
+            else:
+                departamento.activo = bool(valor_activo)
+            campos.append('activo')
+
+        if campos:
+            departamento.save(update_fields=campos)
+        return Response(_serializar_departamento(departamento))
+
+    def delete(self, request, pk):
+        departamento = get_object_or_404(Departamento, pk=pk)
+        departamento.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class KPIsAPIView(APIView):

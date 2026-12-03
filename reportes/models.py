@@ -363,9 +363,9 @@ class ReporteFallido(models.Model):
 class Departamento(models.Model):
     """
     Dirección municipal responsable de atender un reporte ciudadano
-    (Dirección de Obras Municipales (DOM), Aseo y Ornato, Tránsito e
-    Inspección Municipal). Catálogo fijo precargado por migración y
-    administrado por el rol admin.
+    (Dirección de Obras Municipales (DOM), Aseo y Ornato, Tránsito y
+    Dirección de Seguridad Pública). El catálogo base se precarga con IDs
+    correlativos (1 al 4) y puede editarse o ampliarse por el rol admin.
     """
 
     nombre = models.CharField(
@@ -391,7 +391,7 @@ class Departamento(models.Model):
     class Meta:
         verbose_name = "Departamento"
         verbose_name_plural = "Departamentos"
-        ordering = ["nombre"]
+        ordering = ["id"]
 
     def __str__(self):
         return self.nombre

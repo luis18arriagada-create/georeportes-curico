@@ -77,17 +77,20 @@ ALIAS_DEPARTAMENTOS = {
     'senaletica vial': 'Tránsito',
     'disco pare': 'Tránsito',
     'demarcacion vial': 'Tránsito',
-    'inspeccion': 'Inspección Municipal',
-    'inspeccion municipal': 'Inspección Municipal',
-    'fiscalizacion': 'Inspección Municipal',
-    'medio ambiente': 'Inspección Municipal',
-    'control animal': 'Inspección Municipal',
-    'medio ambiente y control animal': 'Inspección Municipal',
-    'salud': 'Inspección Municipal',
-    'salud publica': 'Inspección Municipal',
-    'salud publica e higiene': 'Inspección Municipal',
-    'seguridad': 'Inspección Municipal',
-    'seguridad ciudadana': 'Inspección Municipal',
+    'inspeccion': 'Dirección de Seguridad Pública',
+    'inspeccion municipal': 'Dirección de Seguridad Pública',
+    'direccion de seguridad publica': 'Dirección de Seguridad Pública',
+    'seguridad publica': 'Dirección de Seguridad Pública',
+    'seguridad municipal': 'Dirección de Seguridad Pública',
+    'fiscalizacion': 'Dirección de Seguridad Pública',
+    'medio ambiente': 'Dirección de Seguridad Pública',
+    'control animal': 'Dirección de Seguridad Pública',
+    'medio ambiente y control animal': 'Dirección de Seguridad Pública',
+    'salud': 'Dirección de Seguridad Pública',
+    'salud publica': 'Dirección de Seguridad Pública',
+    'salud publica e higiene': 'Dirección de Seguridad Pública',
+    'seguridad': 'Dirección de Seguridad Pública',
+    'seguridad ciudadana': 'Dirección de Seguridad Pública',
 }
 
 
@@ -120,20 +123,31 @@ def _normalizar_prioridad(valor):
 
 
 def _resolver_departamento(categoria):
-    """Resuelve la categoría devuelta por la IA al catálogo de departamentos."""
-    clave = _normalizar_texto(categoria)
-    nombre_canonico = ALIAS_DEPARTAMENTOS.get(clave, categoria.strip())
+    """Resuelve la categoría devuelta por la IA al catálogo activo de departamentos."""
+    limpio = str(categoria or '').strip()
+    clave = _normalizar_texto(limpio)
 
+    # 1. Coincidencia directa o normalizada (sin tildes) contra departamentos activos.
+    directo = Departamento.objects.filter(activo=True, nombre__iexact=limpio).first()
+    if directo is not None:
+        return directo
+
+    for depto in Departamento.objects.filter(activo=True).order_by('id'):
+        if _normalizar_texto(depto.nombre) == clave:
+            return depto
+
+    # 2. Alias conocidos del informe / términos equivalentes.
+    nombre_canonico = ALIAS_DEPARTAMENTOS.get(clave, limpio)
     departamento_obj = Departamento.objects.filter(nombre__iexact=nombre_canonico).first()
     if departamento_obj is not None:
         return departamento_obj
 
     logger.warning(
-        "La IA devolvió la categoría '%s', que no existe en el catálogo; se asignará a 'Inspección Municipal'.",
+        "La IA devolvió la categoría '%s', que no existe en el catálogo; se asignará a 'Dirección de Seguridad Pública'.",
         categoria,
     )
     departamento_obj, _ = Departamento.objects.get_or_create(
-        nombre='Inspección Municipal',
+        nombre='Dirección de Seguridad Pública',
         defaults={'activo': True},
     )
     return departamento_obj

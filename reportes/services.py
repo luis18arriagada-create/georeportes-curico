@@ -37,10 +37,10 @@ class FichaInspeccionMunicipal(BaseModel):
         ...,
         min_length=1,
         description=(
-            "Dirección municipal responsable según el informe: "
+            "Dirección municipal responsable según el informe o catálogo activo: "
             "'Dirección de Obras Municipales (DOM)', 'Aseo y Ornato', "
-            "'Tránsito' o 'Inspección Municipal' (o 'Delito' / 'Emergencia' / "
-            "'Sin Clasificar' si pertinencia_municipal es false)."
+            "'Tránsito', 'Dirección de Seguridad Pública' u otra dirección activa "
+            "(o 'Delito' / 'Emergencia' / 'Sin Clasificar' si pertinencia_municipal es false)."
         ),
     )
     pertinencia_municipal: StrictBool = Field(
@@ -172,6 +172,42 @@ def _respuesta_bloqueada(response):
     return False
 
 
+_DIRECCIONES_BASE_FALLBACK = [
+    (
+        'Dirección de Obras Municipales (DOM)',
+        'baches, aceras, pavimentos, grietas, postes, luminarias apagadas o dañadas, cables expuestos, obras comunitarias, fugas de agua o tapas de alcantarillado en vía pública',
+    ),
+    (
+        'Aseo y Ornato',
+        'microbasurales, recolección de residuos, maleza, árboles caídos, mantención de plazas y áreas verdes',
+    ),
+    (
+        'Tránsito',
+        'semáforos defectuosos, señalética vial tapada o dañada como discos pare o ceda el paso, demarcaciones y regulación vial',
+    ),
+    (
+        'Dirección de Seguridad Pública',
+        'fiscalización preventiva en terreno, seguridad y control de espacios públicos, focos de insalubridad, derrames, daño a la propiedad pública, animales domésticos o callejeros heridos/abandonados, cadáveres en vía pública o jaurías agresivas',
+    ),
+]
+
+
+def _departamentos_prompt():
+    """Obtiene las direcciones municipales activas en BD para el prompt de Gemini."""
+    try:
+        from .models import Departamento
+
+        activos = list(Departamento.objects.filter(activo=True).order_by('id'))
+        if activos:
+            return [
+                (d.nombre, (d.descripcion or '').strip() or 'Atención de reportes asignados a esta dirección.')
+                for d in activos
+            ]
+    except Exception:
+        pass
+    return list(_DIRECCIONES_BASE_FALLBACK)
+
+
 def construir_prompt_gemini(ubicacion_instancia) -> str:
     """
     Construye el prompt enviado a Gemini omitiendo cualquier dato personal de
@@ -182,9 +218,13 @@ def construir_prompt_gemini(ubicacion_instancia) -> str:
         if ubicacion_instancia.fecha
         else 'No especificada'
     )
+    departamentos = _departamentos_prompt()
+    resumen_direcciones = ', '.join(f'{nombre} ({desc})' for nombre, desc in departamentos)
+    bullets_direcciones = '\n'.join(f'        * {nombre} ({desc})' for nombre, desc in departamentos)
+
     return f"""
     ROL Y OBJETIVO GENERAL:
-    Eres el motor de inspección técnica asistida por IA para el sistema de gestión municipal. Tu tarea es analizar la fotografía enviada por un vecino junto con los metadatos contextuales (ubicación GPS, fecha/hora y descripción proporcionada) para clasificar, evaluar y estructurar la ficha de atención municipal. La evaluación abarca infraestructura pública, control animal/fauna urbana, aseo y emergencias ambientales. Tu función se limita ESTRICTAMENTE a reportes que sean competencia de la municipalidad: todo lo demás debe descartarse según las secciones A y B.
+    Eres el motor de inspección técnica asistida por IA para el sistema de gestión municipal. Tu tarea es analizar la fotografía enviada por un vecino junto con los metadatos contextuales (ubicación GPS, fecha/hora y descripción proporcionada) para clasificar, evaluar y estructurar la ficha de atención municipal. La evaluación abarca infraestructura pública, control animal/fauna urbana, aseo y seguridad ciudadana preventiva. Tu función se limita ESTRICTAMENTE a reportes que sean competencia de la municipalidad: todo lo demás debe descartarse según las secciones A y B.
 
     DATOS CONTEXTUALES DEL REPORTE:
     - Ubicación GPS: Latitud {ubicacion_instancia.latitud}, Longitud {ubicacion_instancia.longitud}
@@ -195,7 +235,7 @@ def construir_prompt_gemini(ubicacion_instancia) -> str:
     REGLAS ESTRICTAS DE ANÁLISIS:
 
     A. ÁMBITO DE COMPETENCIA MUNICIPAL (filtro previo, se aplica antes que cualquier otra regla):
-    - Solo es pertinente un reporte sobre un hecho físico observable en el espacio público o en bienes municipales de la comuna, dentro de las 4 direcciones de la sección 3: Dirección de Obras Municipales (DOM) (infraestructura vial, baches, aceras, alumbrado público/luminarias, alcantarillado), Aseo y Ornato (basura, microbasurales, maleza, árboles caídos, plazas), Tránsito (semáforos, discos pare/señalética vial, demarcaciones) e Inspección Municipal (fiscalización preventiva, control animal en vía pública, focos de insalubridad, daño a la propiedad pública o riesgos comunitarios).
+    - Solo es pertinente un reporte sobre un hecho físico observable en el espacio público o en bienes municipales de la comuna, dentro de las {len(departamentos)} direcciones activas de la sección 3: {resumen_direcciones}.
     - NO es pertinente, y debes asignar "pertinencia_municipal": false con "motivo_descarte": "FUERA_COMPETENCIA", cuando el reporte trate de: (a) el interior de propiedad privada (viviendas, patios, locales, condominios) o conflictos entre vecinos (ruidos, deudas, arriendos, disputas); (b) reclamos a empresas privadas u organismos que no administra la municipalidad (bancos, telefonía, hospitales, colegios, trámites de otras instituciones); (c) consultas, opiniones, reclamos políticos o personales, o solicitudes de trámites (permisos, certificados, patentes); (d) cualquier tema sin relación con el espacio público de la comuna.
     - Si existe una razón más específica para descartar (moderación, derivación externa, imagen borrosa, spam), usa esa en lugar de "FUERA_COMPETENCIA".
     - Ante una duda razonable sobre la competencia, trata el reporte como pertinente y deja que un funcionario lo revise: descarta solo cuando sea CLARAMENTE ajeno a la municipalidad.
@@ -215,11 +255,8 @@ def construir_prompt_gemini(ubicacion_instancia) -> str:
     - Si "pertinencia_municipal" es false, marca "coincide_con_descripcion_usuario": false y asigna "nivel_urgencia": "Baja".
 
     3. CLASIFICACIÓN MUNICIPAL:
-    - "categoria": Asigna EXACTAMENTE una de las 4 direcciones municipales operativas:
-        * Dirección de Obras Municipales (DOM) (baches, aceras, pavimentos, grietas, postes, luminarias apagadas o dañadas, cables expuestos, obras comunitarias, fugas de agua o tapas de alcantarillado en vía pública)
-        * Aseo y Ornato (microbasurales, recolección de residuos, maleza, árboles caídos, mantención de plazas y áreas verdes)
-        * Tránsito (semáforos defectuosos, señalética vial tapada o dañada como discos pare o ceda el paso, demarcaciones y regulación vial)
-        * Inspección Municipal (fiscalización preventiva en terreno, control de espacios públicos, focos de insalubridad, derrames, daño a la propiedad pública, animales domésticos o callejeros heridos/abandonados, cadáveres en vía pública o jaurías agresivas)
+    - "categoria": Asigna EXACTAMENTE una de las {len(departamentos)} direcciones municipales operativas activas:
+{bullets_direcciones}
         * Delito / Emergencia / Sin Clasificar (si "pertinencia_municipal" es false)
     - "sector_afectado": Especifica el espacio o elemento urbano directo (ej. "Vía pública / Calzada", "Plaza o parque municipal", "Acera peatonal", "Bien nacional de uso público").
 

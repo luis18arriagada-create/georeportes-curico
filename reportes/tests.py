@@ -762,22 +762,23 @@ class ParseoGeminiYReintentosTests(TestCase):
         self.assertEqual(reg.mensaje_error_ia, '')
 
     def test_catalogo_y_enrutamiento_cuatro_direcciones_del_informe(self):
-        nombres = set(Departamento.objects.values_list('nombre', flat=True))
+        catalogo = list(Departamento.objects.order_by('id').values_list('id', 'nombre'))
         self.assertEqual(
-            nombres,
-            {
-                'Dirección de Obras Municipales (DOM)',
-                'Aseo y Ornato',
-                'Tránsito',
-                'Inspección Municipal',
-            },
+            catalogo,
+            [
+                (1, 'Dirección de Obras Municipales (DOM)'),
+                (2, 'Aseo y Ornato'),
+                (3, 'Tránsito'),
+                (4, 'Dirección de Seguridad Pública'),
+            ],
         )
         casos = [
-            ('Semáforo', 'Tránsito'),
-            ('Control animal', 'Inspección Municipal'),
+            ('Semáforo', 'Tránsito', -34.985400),
+            ('Control animal', 'Dirección de Seguridad Pública', -34.985400),
+            ('Inspección Municipal', 'Dirección de Seguridad Pública', _offset_lat_metros(-34.985400, 250)),
         ]
-        for categoria_ia, depto_esperado in casos:
-            reg = _crear_reporte()
+        for categoria_ia, depto_esperado, lat in casos:
+            reg = _crear_reporte(latitud=Decimal(str(lat)))
             payload = json.dumps({
                 'categoria': categoria_ia,
                 'pertinencia_municipal': True,
@@ -1205,15 +1206,56 @@ class RBACRolesYApiTests(TestCase):
         self.assertEqual(self.client.get(url_deptos).status_code, 200)
         self.assertEqual(self.client.post(url_deptos, {'nombre': 'Tránsito'}).status_code, 403)
 
-        # admin NO consulta dashboard operativo, pero sí crea departamentos (y entra a /admin/)
+        # admin NO consulta dashboard operativo, pero sí crea/edita departamentos (y entra a /admin/)
         self.client.force_login(self.admin)
         self.assertEqual(self.client.get(url_deptos).status_code, 403)
         resp_admin = self.client.post(
             url_deptos,
-            {'nombre': 'Tránsito Urbano', 'descripcion': 'Semáforos y señalización'},
+            {
+                'nombre': 'Tránsito Urbano',
+                'descripcion': 'Semáforos y señalización',
+                'email_notificaciones': 'transito.urbano@curico.cl',
+            },
         )
         self.assertEqual(resp_admin.status_code, 201)
+        datos_creado = resp_admin.json()
+        self.assertEqual(datos_creado['id'], 5)
+        self.assertEqual(datos_creado['email_notificaciones'], 'transito.urbano@curico.cl')
         self.assertTrue(Departamento.objects.filter(nombre='Tránsito Urbano').exists())
+
+        from .services import construir_prompt_gemini
+        from .tasks import _resolver_departamento
+
+        reg_prueba = _crear_reporte(descripcion='Cruce sin demarcación')
+        prompt = construir_prompt_gemini(reg_prueba)
+        self.assertIn('Tránsito Urbano', prompt)
+        self.assertEqual(_resolver_departamento('Transito Urbano').pk, datos_creado['id'])
+
+        url_det_depto = reverse('api_departamento_detalle', args=[datos_creado['id']])
+        resp_patch = self.client.patch(
+            url_det_depto,
+            data=json.dumps({
+                'nombre': 'Movilidad Urbana',
+                'email_notificaciones': 'movilidad@curico.cl',
+                'activo': True,
+            }),
+            content_type='application/json',
+        )
+        self.assertEqual(resp_patch.status_code, 200)
+        self.assertEqual(resp_patch.json()['nombre'], 'Movilidad Urbana')
+        self.assertEqual(resp_patch.json()['email_notificaciones'], 'movilidad@curico.cl')
+
+        self.client.force_login(self.staff)
+        self.assertEqual(self.client.get(url_det_depto).status_code, 200)
+        self.assertEqual(
+            self.client.patch(url_det_depto, data=json.dumps({'nombre': 'X'}), content_type='application/json').status_code,
+            403,
+        )
+        self.client.force_login(self.ciudadano)
+        self.assertEqual(
+            self.client.patch(url_det_depto, data=json.dumps({'nombre': 'X'}), content_type='application/json').status_code,
+            403,
+        )
 
     def test_admin_organizacion_y_edicion_usuario_desde_perfil(self):
         from .admin import PerfilUsuarioAdminForm

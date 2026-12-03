@@ -27,7 +27,7 @@ Plataforma web y API REST en **Django 6** orientada a la gestión municipal de C
   1. `Dirección de Obras Municipales (DOM)`
   2. `Aseo y Ornato`
   3. `Tránsito`
-  4. `Inspección Municipal`
+  4. `Dirección de Seguridad Pública`
 - **Derivación automática de emergencias y fauna (SAG):** si detecta delitos o emergencias críticas (armas, incendios, accidentes graves, violencia), descarta el flujo municipal y muestra al ciudadano canales de respuesta inmediata (`133`, `134`, `131`, `132`) o contacto del **SAG** para fauna silvestre.
 - **Deduplicación espacio-temporal + similitud visual:** agrupa automáticamente reportes repetidos del mismo departamento dentro de un radio y ventana temporal configurados, combinando distancia Haversine, similitud semántica y perceptual (`OpenCV` dHash/histograma/ORB), sumando adhesiones al expediente padre.
 - **Privacidad y anonimización automática (Ley 19.628 / 21.719):** elimina metadatos EXIF (incluyendo GPS incrustado) y difumina rostros y patentes detectados tanto en evidencias ciudadanas como en fotografías de cierre, tanto en almacenamiento local como en S3/R2.

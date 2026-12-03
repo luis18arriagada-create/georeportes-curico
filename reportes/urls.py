@@ -34,5 +34,6 @@ urlpatterns = [
     path('api/reportes/<int:pk>/', api.ReporteDetalleAPIView.as_view(), name='api_reporte_detalle'),
     path('api/seguimiento/<str:codigo>/', api.SeguimientoPublicoAPIView.as_view(), name='api_seguimiento'),
     path('api/departamentos/', api.DepartamentoAPIView.as_view(), name='api_departamentos'),
+    path('api/departamentos/<int:pk>/', api.DepartamentoDetalleAPIView.as_view(), name='api_departamento_detalle'),
     path('api/kpis/', api.KPIsAPIView.as_view(), name='api_kpis'),
 ]

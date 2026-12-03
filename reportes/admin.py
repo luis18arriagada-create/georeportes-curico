@@ -136,8 +136,13 @@ class DepartamentoAdmin(admin.ModelAdmin):
     """Administración del catálogo de direcciones municipales de Curicó."""
 
     list_display = ('id', 'nombre', 'email_notificaciones', 'activo')
-    search_fields = ('nombre',)
+    list_display_links = ('id', 'nombre')
+    list_editable = ('email_notificaciones', 'activo')
+    search_fields = ('nombre', 'descripcion', 'email_notificaciones')
     list_filter = ('activo',)
+    ordering = ('id',)
+    readonly_fields = ('id',)
+    fields = ('id', 'nombre', 'descripcion', 'email_notificaciones', 'activo')
 
 
 @admin.register(Feriado)

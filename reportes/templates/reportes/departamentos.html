@@ -21,9 +21,9 @@
     <div class="curico-card p-3 mb-4 d-flex align-items-start gap-2 small" style="background-color: var(--curico-oro-soft); border-color: #ebd0a0;" role="note">
         <span class="fs-5 lh-1">ℹ️</span>
         <div>
-            <strong>Catálogo fijo del informe:</strong> estas direcciones municipales están precargadas y la IA deriva
-            directamente cada reporte al área que corresponde. La creación, edición o desactivación de
-            departamentos la realiza el rol Administrador desde Django Admin.
+            <strong>Catálogo operativo del sistema:</strong> las 4 direcciones base están precargadas con IDs correlativos
+            (#1 al #4) y la IA deriva directamente cada reporte al área activa correspondiente. La edición de correos,
+            descripciones o la incorporación de nuevas direcciones la realiza el rol Administrador desde Django Admin o la API.
         </div>
     </div>
 
@@ -37,10 +37,11 @@
                 <thead>
                     <tr>
                         <th style="width: 70px;">ID</th>
-                        <th style="width: 280px;">Nombre</th>
+                        <th style="width: 260px;">Nombre</th>
                         <th>Descripción</th>
-                        <th class="text-center" style="width: 120px;">Reportes</th>
-                        <th style="width: 110px;">Estado</th>
+                        <th style="width: 210px;">Correo de avisos</th>
+                        <th class="text-center" style="width: 110px;">Reportes</th>
+                        <th style="width: 100px;">Estado</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -49,6 +50,7 @@
                         <td class="fw-semibold text-muted">#{{ depto.id }}</td>
                         <td><strong class="text-dark">{{ depto.nombre }}</strong></td>
                         <td class="text-secondary small">{{ depto.descripcion|default:"Sin descripción." }}</td>
+                        <td class="small text-secondary">{{ depto.email_notificaciones|default:"Sin configurar" }}</td>
                         <td class="text-center">
                             <span class="badge rounded-pill text-dark px-3" style="background-color: var(--curico-vino-soft); color: var(--curico-vino-dark) !important;">
                                 {{ depto.total_reportes }}
@@ -64,7 +66,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="5" class="text-center text-muted py-4">
+                        <td colspan="6" class="text-center text-muted py-4">
                             No hay departamentos registrados todavía.<br>
                             <small>Corre <code>python manage.py migrate</code> (o <code>cargar_departamentos</code>) para precargarlos.</small>
                         </td>
