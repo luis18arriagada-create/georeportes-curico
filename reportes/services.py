@@ -187,7 +187,7 @@ _DIRECCIONES_BASE_FALLBACK = [
     ),
     (
         'Dirección de Seguridad Pública',
-        'fiscalización preventiva en terreno, seguridad y control de espacios públicos, focos de insalubridad, derrames, daño a la propiedad pública, animales domésticos o callejeros heridos/abandonados, cadáveres en vía pública o jaurías agresivas',
+        'Encargada de la prevención social y situacional, la coordinación del plan comunal de seguridad y su central operativa, además de la fiscalización preventiva en terreno, el orden en el espacio público y la gestión de riesgos comunitarios.',
     ),
 ]
 

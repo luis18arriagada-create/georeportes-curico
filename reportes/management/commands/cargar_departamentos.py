@@ -29,9 +29,10 @@ DEPARTAMENTOS = [
     (
         4,
         'Dirección de Seguridad Pública',
-        'Fiscalización preventiva en terreno, seguridad y control de espacios públicos, '
-        'focos de insalubridad, control animal en vía pública y elementos de '
-        'riesgo comunitario.',
+        'Encargada de la prevención social y situacional, la coordinación del plan '
+        'comunal de seguridad y su central operativa, además de la fiscalización '
+        'preventiva en terreno, el orden en el espacio público y la gestión de '
+        'riesgos comunitarios.',
     ),
 ]
 
