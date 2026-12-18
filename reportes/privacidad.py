@@ -67,10 +67,49 @@ def _aplicar_clahe(gris):
     return clahe.apply(gris)
 
 
+def _es_patente_valida(roi_raw, roi_clahe):
+    """
+    Valida que un recorte candidato tenga rasgos reales de placa patente
+    (contraste bimodal fondo claro/caracteres oscuros, transiciones de texto y
+    múltiples componentes con proporción de carácter), descartando sombras,
+    cielo, muros, parachoques o asfalto.
+    """
+    if roi_raw.size == 0:
+        return False
+    h, w = roi_raw.shape[:2]
+    if w < 36 or h < 12:
+        return False
+    if float(np.std(roi_raw)) < 32.0:
+        return False
+    if float(np.mean(roi_raw)) < 90.0 or float(np.mean(roi_clahe)) < 110.0:
+        return False
+    if float(np.mean(roi_raw >= 130)) < 0.30 or float(np.mean(roi_raw <= 90)) < 0.08:
+        return False
+
+    _, bin_inv = cv2.threshold(roi_raw, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    y_ini = int(h * 0.25)
+    y_fin = max(y_ini + 1, int(h * 0.75))
+    franja = bin_inv[y_ini:y_fin, :] > 0
+    if franja.size == 0:
+        return False
+    transiciones = float(np.mean(np.sum(np.abs(np.diff(franja.astype(np.int16), axis=1)), axis=1)))
+    if transiciones < 7.5:
+        return False
+
+    n_comp, _, stats, _ = cv2.connectedComponentsWithStats(bin_inv)
+    chars = 0
+    for idx in range(1, n_comp):
+        cw = int(stats[idx, cv2.CC_STAT_WIDTH])
+        ch = int(stats[idx, cv2.CC_STAT_HEIGHT])
+        if 0.25 * h <= ch <= 0.85 * h and 0.03 * w <= cw <= 0.28 * w:
+            chars += 1
+    return chars >= 4
+
+
 def _detectar_patentes_contornos(gris):
     """
     Heurística complementaria para detectar posibles placas patentes rectangulares
-    claras con alto contraste interno (formato chileno típico), incluso dentro de
+    claras con caracteres oscuros (formato chileno típico), incluso dentro de
     contornos de vehículos o con ligera inclinación.
     """
     alto, ancho = gris.shape[:2]
@@ -97,7 +136,7 @@ def _detectar_patentes_contornos(gris):
     regiones = []
     area_img = alto * ancho
     area_min = max(450, int(area_img * 0.0005))
-    area_max = area_img * 0.22
+    area_max = area_img * 0.18
 
     for cnt in list(cnts_canny) + list(cnts_sobel):
         x, y, w, h = cv2.boundingRect(cnt)
@@ -119,12 +158,7 @@ def _detectar_patentes_contornos(gris):
         roi_raw = gris[y:y + h, x:x + w]
         roi_bordes = bordes[y:y + h, x:x + w]
         densidad_bordes = float(np.count_nonzero(roi_bordes)) / float(area)
-        if (
-            np.mean(roi_clahe) >= 105
-            and np.std(roi_clahe) >= 22
-            and np.mean(roi_raw) >= 85
-            and 0.06 <= densidad_bordes <= 0.60
-        ):
+        if 0.06 <= densidad_bordes <= 0.60 and _es_patente_valida(roi_raw, roi_clahe):
             regiones.append((int(x), int(y), int(w), int(h)))
     return regiones
 
@@ -210,10 +244,12 @@ def detectar_regiones_sensibles(img_bgr):
 
     for _, clf in patentes_clf:
         detectados = clf.detectMultiScale(
-            gris, scaleFactor=1.08, minNeighbors=3, minSize=(36, 12)
+            gris, scaleFactor=1.08, minNeighbors=4, minSize=(36, 12)
         )
         for (x, y, w, h) in detectados:
-            regiones.append((int(x), int(y), int(w), int(h)))
+            xi, yi, wi, hi = int(x), int(y), int(w), int(h)
+            if _es_patente_valida(gris_raw[yi:yi + hi, xi:xi + wi], gris[yi:yi + hi, xi:xi + wi]):
+                regiones.append((xi, yi, wi, hi))
 
     regiones.extend(_detectar_patentes_contornos(gris_raw))
 
@@ -242,8 +278,8 @@ def difuminar_regiones(img_bgr, regiones):
     alto, ancho = resultado.shape[:2]
 
     for x, y, w, h in regiones:
-        pad_x = max(4, int(w * 0.15))
-        pad_y = max(4, int(h * 0.15))
+        pad_x = max(3, int(w * 0.08))
+        pad_y = max(3, int(h * 0.10))
         x0 = max(0, x - pad_x)
         y0 = max(0, y - pad_y)
         x1 = min(ancho, x + w + pad_x)
