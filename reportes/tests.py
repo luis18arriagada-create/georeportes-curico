@@ -848,6 +848,52 @@ class PrivacidadYAnonimizacionTests(TestCase):
         total = anonimizar_ruta_en_sitio(ruta)
         self.assertGreaterEqual(total, 1)
 
+    def test_fusionar_regiones_unifica_cajas_solapadas(self):
+        from .privacidad import _fusionar_regiones
+
+        cajas = [(10, 10, 40, 20), (20, 12, 42, 20), (200, 200, 30, 15)]
+        fusionadas = _fusionar_regiones(cajas)
+        self.assertEqual(len(fusionadas), 2)
+        self.assertIn((10, 10, 52, 22), fusionadas)
+        self.assertIn((200, 200, 30, 15), fusionadas)
+
+    def test_detectar_patente_en_sombra_y_escala_grande(self):
+        import cv2
+        from .privacidad import _detectar_patentes_contornos, detectar_regiones_sensibles
+
+        # Patente en tono medio (sombra) dentro de contorno exterior de parachoques
+        gris = np.full((300, 460), 65, dtype=np.uint8)
+        cv2.rectangle(gris, (70, 80), (390, 220), 40, 3)  # parachoques exterior
+        cv2.rectangle(gris, (160, 130), (300, 168), 145, -1)  # placa en sombra
+        cv2.putText(gris, 'BCDF34', (168, 158), cv2.FONT_HERSHEY_SIMPLEX, 0.85, 20, 2)
+        regiones = _detectar_patentes_contornos(gris)
+        self.assertGreaterEqual(len(regiones), 1)
+
+        # Imagen grande (> 1280 px) reescalada correctamente sin salir de límites
+        grande = np.full((1200, 1600, 3), 50, dtype=np.uint8)
+        cv2.rectangle(grande, (600, 520), (880, 595), (225, 225, 225), -1)
+        cv2.putText(grande, 'GHJK56', (618, 575), cv2.FONT_HERSHEY_SIMPLEX, 1.7, (15, 15, 15), 3)
+        detectadas = detectar_regiones_sensibles(grande)
+        self.assertGreaterEqual(len(detectadas), 1)
+        for (x, y, w, h) in detectadas:
+            self.assertGreaterEqual(x, 0)
+            self.assertGreaterEqual(y, 0)
+            self.assertLessEqual(x + w, 1600)
+            self.assertLessEqual(y + h, 1200)
+
+    def test_difuminado_es_irreversible_con_pixelado(self):
+        img = np.zeros((120, 160, 3), dtype=np.uint8)
+        img[30:80, 40:120:2] = 255
+        salida = difuminar_regiones(img, [(40, 30, 80, 50)])
+        roi_orig = img[35:75, 45:115].astype(np.float32)
+        roi_out = salida[35:75, 45:115].astype(np.float32)
+        diff_orig = float(np.mean(np.abs(np.diff(roi_orig, axis=1))))
+        diff_out = float(np.mean(np.abs(np.diff(roi_out, axis=1))))
+        self.assertGreater(np.std(roi_orig), 100.0)
+        self.assertLess(np.std(roi_out), 40.0)
+        self.assertGreater(diff_orig, 200.0)
+        self.assertLess(diff_out, 5.0)
+
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA_ROOT)
 class FlujoCompletoVistasYServiciosTests(TestCase):
