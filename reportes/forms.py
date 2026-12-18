@@ -14,6 +14,7 @@ from PIL import Image, UnidentifiedImageError
 
 from .geo import coordenadas_validas, punto_en_curico
 from .models import Departamento, UbicacionFotografica
+from .privacidad import anonimizar_archivo_imagen
 
 EXTENSIONES_IMAGEN_PERMITIDAS = ('.jpg', '.jpeg', '.png')
 FORMATOS_IMAGEN_PERMITIDOS = ('JPEG', 'MPO', 'PNG')
@@ -148,6 +149,20 @@ class UbicacionFotograficaForm(forms.ModelForm):
                 'solo recibe reportes de infraestructura dentro de la comuna.'
             )
         return datos
+
+    def save(self, commit=True):
+        """
+        Anonimiza la fotografía (elimina EXIF/GPS y censura rostros/patentes)
+        inmediatamente antes de persistirla en almacenamiento o enviarla a IA.
+        """
+        instancia = super().save(commit=False)
+        imagen_subida = self.cleaned_data.get('imagen')
+        if imagen_subida and 'imagen' in self.changed_data:
+            instancia.imagen = anonimizar_archivo_imagen(imagen_subida)
+        if commit:
+            instancia.save()
+            self.save_m2m()
+        return instancia
 
 
 class AsignacionForm(forms.Form):

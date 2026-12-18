@@ -894,6 +894,34 @@ class PrivacidadYAnonimizacionTests(TestCase):
         self.assertGreater(diff_orig, 200.0)
         self.assertLess(diff_out, 5.0)
 
+    @override_settings(MEDIA_ROOT=TEMP_MEDIA_ROOT)
+    def test_ingesta_anonimiza_inmediatamente_al_guardar_formulario(self):
+        from .forms import UbicacionFotograficaForm
+
+        exif = Image.Exif()
+        exif[0x010F] = 'TelefonoConGPS'
+        cruda = _bytes_imagen(formato='JPEG', exif=exif.tobytes())
+        archivo = SimpleUploadedFile('denuncia.jpg', cruda, content_type='image/jpeg')
+
+        form = UbicacionFotograficaForm(
+            data={
+                'latitud': '-34.982500',
+                'longitud': '-71.239500',
+                'direccion': 'Alameda 100',
+                'descripcion': 'Bache profundo frente al parque',
+                'email_contacto': 'vecino@curico.cl',
+            },
+            files={'imagen': archivo},
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+
+        with patch('reportes.forms.anonimizar_archivo_imagen', wraps=anonimizar_archivo_imagen) as spy_anon:
+            registro = form.save()
+
+        spy_anon.assert_called_once()
+        with registro.imagen.open('rb') as fh, Image.open(fh) as img_guardada:
+            self.assertEqual(len(img_guardada.getexif()), 0)
+
 
 @override_settings(MEDIA_ROOT=TEMP_MEDIA_ROOT)
 class FlujoCompletoVistasYServiciosTests(TestCase):

@@ -25,7 +25,6 @@ from .models import (
     UbicacionFotografica,
 )
 from .notificaciones import enviar_correo_moderacion
-from .privacidad import anonimizar_campo_en_sitio
 from .services import analizar_registro_con_gemini, parsear_respuesta_gemini
 
 logger = logging.getLogger(__name__)
@@ -363,12 +362,6 @@ def tarea_analizar_registro_gemini(self, registro_id):
                 if enviar_correo_moderacion(registro, ficha.resumen, url_seguimiento=url_seguimiento):
                     detalle += ' Aviso enviado por correo al ciudadano.'
             EventoHistorial.registrar(registro, 'ANALISIS_IA', detalle)
-
-        if pertinente and registro.imagen:
-            try:
-                anonimizar_campo_en_sitio(registro.imagen)
-            except Exception:
-                logger.warning('Error al anonimizar imagen del reporte #%s', registro_id, exc_info=True)
 
         registro.estado_analisis = 'COMPLETADO'
         registro.codigo_error_ia = ''
